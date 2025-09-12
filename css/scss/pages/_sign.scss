@@ -1,0 +1,84 @@
+// common
+.forms {
+	position: relative;
+	margin: 10px 0;
+	&__title {
+		color: $c-text;
+		font-size: 1.4rem;
+		line-height: 1.4rem;
+		margin-bottom: 5px;
+		display: inline-block;
+	}
+	&__input {
+		height: 40px;
+		background-color: $c-dark;
+		border: 1px solid $c-dark;
+		border-radius: 5px;
+		color: $c-text;
+		font-size: 1.4rem;
+		transition: $transition;
+		width: 100%;
+		display: block;
+		padding: 10px;
+		margin-bottom: 15px;
+		&::placeholder {
+			color: $c-dark;
+			transition: $transition;
+		}
+		&:focus {
+			transition: $transition;
+			border-color: $c-primary;
+			color: $c-primary;
+		}
+	}
+}
+
+.btn {
+	border: 1px solid $c-primary;
+	padding: 13px 15px;
+	font-size: 1.6rem;
+	color: $c-text;
+	background: $c-primary;
+	margin: 10px 0;
+	cursor: pointer;
+	transition: $transition;
+	&:hover {
+		background: lighten($c-primary, 10%);
+	}
+}
+
+// sign blocks
+.sign-container {
+	display: flex;
+	animation: opacity 1s forwards;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+	flex-grow: 1;
+	padding: 20px;
+}
+.sign-form {
+	max-width: 400px;
+	width: 100%;
+}
+.sign-arrow {
+	padding: 40px 20px 0 20px;
+	font-size: 1.6rem;
+	a {
+		color: $c-primary;
+	}
+}
+.sign-logo {
+	text-align: center;
+}
+.sign-title {
+	text-align: center;
+	font-weight: 500;
+	font-size: 3rem;
+	line-height: 3.7rem;
+	color: $c-primary;
+	margin-bottom: 3rem;
+}
+.sign-btn {
+	text-align: center;
+}

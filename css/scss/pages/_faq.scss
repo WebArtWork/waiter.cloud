@@ -1,0 +1,38 @@
+.collapse {
+	display: flex;
+	justify-content: space-between;
+	flex-direction: column;
+	&__header {
+		padding: 20px;
+		font-size: 1.6rem;
+		border-radius: 5px;
+		border: 1px solid $c-primary;
+		&:not(:last-child) {
+			margin-bottom: 10px;
+		}
+	}
+	&__body {
+		background-color: $c-dark;
+		border-radius: 5px;
+		max-height: 0;
+		transition: max-height 0.4s cubic-bezier(0, 1, 0, 1) -0.1s;
+		overflow: hidden;
+		font-size: 1.4rem;
+		&._active {
+			max-height: 9999px;
+			transition-timing-function: cubic-bezier(0.5, 0, 1, 0);
+			transition-delay: 0s;
+			margin-bottom: 10px;
+		}
+	}
+}
+
+.collapse__text {
+	padding: 20px;
+}
+
+.faq-container {
+	animation: opacity 1s forwards;
+	flex-grow: 1;
+	padding: 20px;
+}

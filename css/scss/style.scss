@@ -1,0 +1,14 @@
+// Global styles
+@import "utils/normalize";
+@import "utils/fonts";
+@import "utils/vars";
+@import "utils/scroll";
+@import "utils/media";
+@import "utils/animation";
+
+@import "base";
+
+// pages
+@import "pages/landing";
+@import "pages/sign";
+@import "pages/faq";
