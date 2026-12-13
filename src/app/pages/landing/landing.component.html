@@ -1,0 +1,361 @@
+<div class="mx-auto max-w-[var(--container)] px-4 sm:px-6">
+	<!-- Hero -->
+	<section
+		class="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-20"
+		aria-labelledby="landing-title"
+	>
+		<div class="min-w-0">
+			<p class="mb-5 flex items-center gap-3 text-sm font-medium text-[var(--c-accent)]">
+				<span class="h-px w-8 bg-[var(--c-accent)]" aria-hidden="true"></span>
+				<span translate>Cloud system for coffee shops and restaurants</span>
+			</p>
+			<h1
+				id="landing-title"
+				class="max-w-[18ch] text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl lg:text-6xl"
+				translate
+			>
+				Run your coffee shop from the first espresso to the tax report
+			</h1>
+			<p class="mt-6 max-w-xl text-base leading-8 text-[var(--c-text)] sm:text-lg" translate>
+				Waiter Cloud brings the till, fiscal receipts, QR menu, online orders, stock, staff
+				and reports into one simple service. We are building it now, starting with coffee
+				shops.
+			</p>
+			<div class="mt-8 flex flex-wrap gap-3">
+				<a
+					class="theme-focus inline-flex min-h-12 items-center gap-3 rounded-[var(--radius-btn)] bg-[var(--c-primary)] px-6 py-3 text-sm font-semibold text-[var(--c-on-primary)] transition-colors hover:bg-[var(--c-primary-hover)]"
+					[href]="earlyAccessHref"
+				>
+					<span translate>Join early access</span><span aria-hidden="true">↗</span>
+				</a>
+				<a
+					class="theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-6 py-3 text-sm font-semibold text-[var(--c-text-strong)] transition-colors hover:bg-[var(--c-bg-tertiary)]"
+					routerLink="/"
+					fragment="features"
+					queryParamsHandling="preserve"
+					translate
+				>
+					See what we are building
+				</a>
+			</div>
+		</div>
+		<figure class="min-w-0" aria-labelledby="hero-mock-caption">
+			<div
+				class="rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 shadow-[var(--shadow-md)] sm:p-8"
+			>
+				<div class="flex items-center justify-between gap-4">
+					<p class="text-base font-semibold text-[var(--c-text-strong)]" translate>
+						Your coffee shop
+					</p>
+					<span
+						class="inline-flex items-center gap-2 rounded-full bg-[var(--c-bg-tertiary)] px-3 py-1 text-xs font-medium text-[var(--c-text-strong)]"
+					>
+						<span
+							class="h-2 w-2 rounded-full bg-[var(--c-primary)]"
+							aria-hidden="true"
+						></span>
+						<span translate>Shift is open</span>
+					</span>
+				</div>
+				<dl class="mt-6 grid grid-cols-3 gap-3">
+					@for (stat of heroStats; track stat.label) {
+						<div class="rounded-[var(--radius-card)] bg-[var(--c-bg-primary)] p-3">
+							<dt class="text-xs text-[var(--c-text-muted)]" [translate]="stat.label">
+								{{ stat.label }}
+							</dt>
+							<dd
+								class="mt-1 whitespace-nowrap text-base font-semibold text-[var(--c-text-strong)] sm:text-lg"
+							>
+								{{ stat.value }}
+							</dd>
+						</div>
+					}
+				</dl>
+				<p class="mt-6 text-sm font-semibold text-[var(--c-text-strong)]" translate>
+					Top sellers
+				</p>
+				<ul class="mt-3 space-y-3">
+					@for (item of heroTopSellers; track item.name) {
+						<li class="text-sm">
+							<div class="flex justify-between gap-4">
+								<span [translate]="item.name">{{ item.name }}</span>
+								<span class="font-medium text-[var(--c-text-strong)]">{{
+									item.count
+								}}</span>
+							</div>
+							<div
+								class="mt-1.5 h-1.5 rounded-full bg-[var(--c-bg-primary)]"
+								aria-hidden="true"
+							>
+								<div
+									class="h-1.5 rounded-full bg-[var(--c-primary)]"
+									[style.width.%]="item.share"
+								></div>
+							</div>
+						</li>
+					}
+				</ul>
+				<div
+					class="mt-6 flex items-center gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] p-3 text-sm"
+				>
+					<span
+						class="material-symbols-outlined text-[22px] text-[var(--c-accent)]"
+						aria-hidden="true"
+						>verified</span
+					>
+					<span translate
+						>All receipts are fiscalized. The Z-report is ready at closing.</span
+					>
+				</div>
+			</div>
+			<figcaption
+				id="hero-mock-caption"
+				class="mt-3 text-center text-xs text-[var(--c-text-muted)]"
+				translate
+			>
+				Illustrative example of a shift summary
+			</figcaption>
+		</figure>
+	</section>
+
+	<!-- Problems -->
+	<section
+		class="border-t border-[var(--c-border)] py-14 sm:py-20"
+		aria-labelledby="problems-title"
+	>
+		<h2
+			id="problems-title"
+			class="max-w-2xl text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			Why running a coffee shop is harder than it should be
+		</h2>
+		<ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+			@for (problem of problems; track problem.title) {
+				<li
+					class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
+				>
+					<span
+						class="material-symbols-outlined text-[32px] text-[var(--c-accent)]"
+						aria-hidden="true"
+						>{{ problem.icon }}</span
+					>
+					<h3
+						class="mt-4 text-lg font-semibold text-[var(--c-text-strong)]"
+						[translate]="problem.title"
+					>
+						{{ problem.title }}
+					</h3>
+					<p class="mt-2 text-sm leading-7" [translate]="problem.text">
+						{{ problem.text }}
+					</p>
+				</li>
+			}
+		</ul>
+	</section>
+
+	<!-- Features -->
+	<section
+		id="features"
+		class="scroll-mt-8 border-t border-[var(--c-border)] py-14 sm:py-20"
+		aria-labelledby="features-title"
+	>
+		<p
+			class="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--c-accent)]"
+			translate
+		>
+			What we are building
+		</p>
+		<h2
+			id="features-title"
+			class="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			Everything your business needs, in one place
+		</h2>
+		<p class="mt-4 max-w-2xl text-base leading-8" translate>
+			One account for the counter, the guests, the back office and the paperwork. Each part
+			works on its own, and together they share one menu, one stock and one set of reports.
+		</p>
+		<div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+			@for (group of featureGroups; track group.title) {
+				<article
+					class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
+				>
+					<div class="flex items-center gap-3">
+						<span
+							class="material-symbols-outlined text-[28px] text-[var(--c-accent)]"
+							aria-hidden="true"
+							>{{ group.icon }}</span
+						>
+						<h3
+							class="text-lg font-semibold text-[var(--c-text-strong)]"
+							[translate]="group.title"
+						>
+							{{ group.title }}
+						</h3>
+					</div>
+					<ul class="mt-5 space-y-3 text-sm leading-6">
+						@for (item of group.items; track item) {
+							<li class="flex gap-3">
+								<span
+									class="material-symbols-outlined mt-0.5 text-[18px] text-[var(--c-accent)]"
+									aria-hidden="true"
+									>check</span
+								>
+								<span [translate]="item">{{ item }}</span>
+							</li>
+						}
+					</ul>
+				</article>
+			}
+		</div>
+	</section>
+
+	<!-- First milestone -->
+	<section
+		id="milestone"
+		class="scroll-mt-8 border-t border-[var(--c-border)] py-14 sm:py-20"
+		aria-labelledby="milestone-title"
+	>
+		<div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+			<div>
+				<p
+					class="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--c-accent)]"
+					translate
+				>
+					First milestone
+				</p>
+				<h2
+					id="milestone-title"
+					class="mt-3 text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
+					translate
+				>
+					A coffee shop from A to Z
+				</h2>
+				<p class="mt-4 text-base leading-8" translate>
+					Our first goal is simple: a coffee shop can run its whole day in Waiter Cloud,
+					from opening the shift to the reports the law requires. Restaurants, delivery
+					and chains come next.
+				</p>
+			</div>
+			<ol class="relative space-y-6 border-l border-[var(--c-border)] pl-8">
+				@for (step of day; track step.time) {
+					<li class="relative">
+						<span
+							class="absolute -left-[41px] top-1 h-4 w-4 rounded-full border-4 border-[var(--c-bg-primary)] bg-[var(--c-primary)]"
+							aria-hidden="true"
+						></span>
+						<h3
+							class="text-base font-semibold text-[var(--c-text-strong)]"
+							[translate]="step.time"
+						>
+							{{ step.time }}
+						</h3>
+						<p class="mt-1 text-sm leading-7" [translate]="step.text">
+							{{ step.text }}
+						</p>
+					</li>
+				}
+			</ol>
+		</div>
+	</section>
+
+	<!-- How it works -->
+	<section class="border-t border-[var(--c-border)] py-14 sm:py-20" aria-labelledby="how-title">
+		<h2
+			id="how-title"
+			class="text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			How it will work
+		</h2>
+		<ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+			@for (step of steps; track step; let index = $index) {
+				<li
+					class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
+				>
+					<span
+						class="text-3xl font-semibold text-[var(--c-accent)]"
+						aria-hidden="true"
+						>{{ index + 1 }}</span
+					>
+					<p
+						class="mt-3 text-base font-medium leading-7 text-[var(--c-text-strong)]"
+						[translate]="step"
+					>
+						{{ step }}
+					</p>
+				</li>
+			}
+		</ol>
+	</section>
+
+	<!-- Team -->
+	<section class="border-t border-[var(--c-border)] py-14 sm:py-20" aria-labelledby="team-title">
+		<h2
+			id="team-title"
+			class="text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			Our team
+		</h2>
+		<ul class="mt-10 grid gap-8 sm:grid-cols-3">
+			@for (member of team; track member.name) {
+				<li class="flex items-center gap-4">
+					<img
+						class="h-20 w-20 rounded-full object-cover"
+						[ngSrc]="member.photo"
+						width="225"
+						height="225"
+						[alt]="member.name"
+					/>
+					<div>
+						<p
+							class="text-lg font-semibold text-[var(--c-text-strong)]"
+							[translate]="member.name"
+						>
+							{{ member.name }}
+						</p>
+						<p class="text-sm" [translate]="member.role">{{ member.role }}</p>
+					</div>
+				</li>
+			}
+		</ul>
+	</section>
+
+	<!-- Contact -->
+	<section
+		id="contact"
+		class="mb-14 scroll-mt-8 rounded-[var(--radius-card)] bg-[var(--c-bg-secondary)] p-8 sm:mb-20 sm:p-12"
+		aria-labelledby="contact-title"
+	>
+		<h2
+			id="contact-title"
+			class="text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			Want to try it first?
+		</h2>
+		<p class="mt-4 max-w-2xl text-base leading-8" translate>
+			Tell us about your coffee shop and we will invite you to early access.
+		</p>
+		<ul class="mt-8 flex flex-wrap gap-3">
+			@for (contact of contacts; track contact.href) {
+				<li>
+					<a
+						class="theme-focus inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-5 py-3 text-sm font-medium text-[var(--c-text-strong)] transition-colors hover:bg-[var(--c-bg-tertiary)]"
+						[href]="contact.href"
+					>
+						<span
+							class="material-symbols-outlined text-[20px] text-[var(--c-accent)]"
+							aria-hidden="true"
+							>{{ contact.icon }}</span
+						>
+						{{ contact.label }}
+					</a>
+				</li>
+			}
+		</ul>
+	</section>
+</div>

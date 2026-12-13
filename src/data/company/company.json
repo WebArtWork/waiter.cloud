@@ -1,0 +1,20 @@
+{
+	"_id": "",
+	"name": "Waiter Cloud",
+	"title": "Waiter Cloud: cloud system for coffee shops and restaurants",
+	"description": "Cloud system for coffee shops and restaurants: a till with fiscal receipts, QR menu, online orders, stock, staff and reports in one place.",
+	"image": "/og-image.png",
+	"logo": "/logo.png",
+	"siteUrl": "https://waiter.cloud",
+	"locale": "en_US",
+	"phone": "+380978859694",
+	"email": "support@waiter.cloud",
+	"defaultSeo": {
+		"twitterCard": "summary_large_image"
+	},
+	"structuredData": {
+		"type": "Organization",
+		"addressCountry": "UA",
+		"sameAs": ["https://t.me/waitercloud"]
+	}
+}
