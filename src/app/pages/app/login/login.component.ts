@@ -4,11 +4,12 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { AuthService } from '../../../feature/auth/auth.service';
 import { BusinessService, type Membership } from '../../../feature/business/business.service';
+import { PreferencesComponent } from '../../../shared/preferences/preferences.component';
 import { defaultPageFor, ROLE_LABEL } from '../../../shared/role';
 
-/** Google sign in, then the business to work in (or the setup wizard when there is none). */
+/** Google sign in (with language and theme), then the business to work in (or the setup wizard when there is none). */
 @Component({
-	imports: [NgOptimizedImage, RouterLink, TranslateDirective],
+	imports: [NgOptimizedImage, PreferencesComponent, RouterLink, TranslateDirective],
 	templateUrl: './login.component.html',
 	host: { ngSkipHydration: 'true' },
 })

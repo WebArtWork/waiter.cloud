@@ -41,19 +41,6 @@
 				<span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
 				<span translate>Profile</span>
 			</a>
-			<div class="mt-2 flex gap-2 px-1">
-				<button type="button" class="w-btn w-btn--sm flex-1" (click)="toggleLanguage()">
-					{{ languageLabel() }}
-				</button>
-				<button
-					type="button"
-					class="w-btn w-btn--sm"
-					[attr.aria-label]="modeLabel()"
-					(click)="toggleMode()"
-				>
-					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
-				</button>
-			</div>
 		</div>
 	</aside>
 
@@ -168,15 +155,11 @@
 						<span translate>Profile</span>
 					</a>
 				</div>
-				<div class="mt-4 flex flex-wrap gap-2">
-					<button type="button" class="w-btn w-btn--sm" (click)="toggleLanguage()">{{ languageLabel() }}</button>
-					<button type="button" class="w-btn w-btn--sm" (click)="toggleMode()" [translate]="modeLabel()">
-						{{ modeLabel() }}
-					</button>
-					@if (!session.isLive()) {
+				@if (!session.isLive()) {
+					<div class="mt-4 flex flex-wrap gap-2">
 						<button type="button" class="w-btn w-btn--sm" (click)="exitDemo()" translate>Change demo role</button>
-					}
-				</div>
+					</div>
+				}
 			</div>
 		</div>
 	}

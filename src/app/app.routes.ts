@@ -4,6 +4,8 @@ import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
 import { roleGuard } from './shared/role.guard';
 import { isLiveSession, PAGE_BY_KEY } from './shared/role';
+import { ARTICLES } from './pages/blog/blog.data';
+import { BUSINESS_TYPES } from './pages/businesses/businesses.data';
 
 const notFoundRoute = {
 	data: {
@@ -17,6 +19,11 @@ const notFoundRoute = {
 };
 
 type Loader = () => Promise<Type<unknown>>;
+
+/** Meta for a public marketing page: its own title and description, the shared social image. */
+const pageMeta = (path: string, title: string, description: string) => ({
+	meta: { ...buildRouteMeta(companyProfile, path), title, description },
+});
 
 const appMeta = (title: string) => ({ meta: { title, robots: 'noindex, nofollow' } });
 
@@ -46,6 +53,54 @@ export const routes: Routes = [
 		loadComponent: () =>
 			import('./pages/landing/landing.component').then((m) => m.LandingComponent),
 	},
+	{
+		path: 'pricing',
+		data: pageMeta(
+			'/pricing',
+			'Pricing',
+			'Waiter Cloud plans: a free QR menu and website, Start with the till, shifts and fiscal receipts, Pro with stock, money and reports.',
+		),
+		loadComponent: () =>
+			import('./pages/pricing/pricing.component').then((m) => m.PricingComponent),
+	},
+	{
+		path: 'businesses',
+		data: pageMeta(
+			'/businesses',
+			'For your business',
+			'How Waiter Cloud works for coffee shops, cafes, bakeries, restaurants and coffee kiosks, shown on real screens.',
+		),
+		loadComponent: () =>
+			import('./pages/businesses/businesses.component').then((m) => m.BusinessesComponent),
+	},
+	// One static route per business type and article (no URL parameters), so each is prerendered.
+	...BUSINESS_TYPES.map((type) => ({
+		path: `businesses/${type.slug}`,
+		data: {
+			slug: type.slug,
+			...pageMeta(`/businesses/${type.slug}`, type.metaTitle, type.metaDescription),
+		},
+		loadComponent: () =>
+			import('./pages/businesses/business.component').then((m) => m.BusinessComponent),
+	})),
+	{
+		path: 'blog',
+		data: pageMeta(
+			'/blog',
+			'Blog',
+			'Practical guides for coffee shop owners on food cost, the QR menu and the daily routine, from the Waiter Cloud team.',
+		),
+		loadComponent: () => import('./pages/blog/blog.component').then((m) => m.BlogComponent),
+	},
+	...ARTICLES.map((article) => ({
+		path: `blog/${article.slug}`,
+		data: {
+			slug: article.slug,
+			...pageMeta(`/blog/${article.slug}`, article.metaTitle, article.metaDescription),
+		},
+		loadComponent: () =>
+			import('./pages/blog/article.component').then((m) => m.ArticleComponent),
+	})),
 	{
 		path: 'login',
 		data: appMeta('Sign in'),

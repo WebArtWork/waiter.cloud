@@ -1,0 +1,123 @@
+<div class="mx-auto max-w-[var(--container)] px-4 py-10 sm:px-6 sm:py-14 lg:py-20">
+	<nav class="text-sm" aria-label="Breadcrumb">
+		<a
+			class="theme-focus inline-flex min-h-11 items-center gap-1 font-medium text-[var(--c-accent)] hover:underline"
+			routerLink="/businesses"
+		>
+			<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+			<span translate>All business types</span>
+		</a>
+	</nav>
+
+	<header class="mt-4 max-w-3xl">
+		<span class="material-symbols-outlined text-[40px] text-[var(--c-accent)]" aria-hidden="true">{{
+			type.icon
+		}}</span>
+		<h1
+			class="mt-3 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
+			[translate]="type.heading"
+		>
+			{{ type.heading }}
+		</h1>
+		<p class="mt-5 text-base leading-8 sm:text-lg" [translate]="type.intro">{{ type.intro }}</p>
+		<p class="mt-4 text-sm text-[var(--c-text-muted)]" translate>
+			Waiter Cloud is in development. The screens below are from the demo coffee shop.
+		</p>
+	</header>
+
+	<ol class="mt-12 space-y-14 sm:mt-16 sm:space-y-20">
+		@for (scenario of type.scenarios; track scenario.title; let index = $index; let odd = $odd) {
+			<li class="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+				<div class="min-w-0" [class]="odd ? 'md:order-2' : ''">
+					<span class="text-3xl font-semibold text-[var(--c-accent)]" aria-hidden="true">{{
+						index + 1
+					}}</span>
+					<h2
+						class="mt-2 text-2xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-3xl"
+						[translate]="scenario.title"
+					>
+						{{ scenario.title }}
+					</h2>
+					<p class="mt-4 text-base leading-8" [translate]="scenario.text">{{ scenario.text }}</p>
+				</div>
+				<app-screenshot [screen]="scenario.screen" [caption]="scenario.caption" [priority]="index === 0" />
+			</li>
+		}
+	</ol>
+
+	@if (type.later.length) {
+		<section
+			class="mt-16 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 sm:mt-20 sm:p-8"
+			aria-labelledby="later-title"
+		>
+			<h2 id="later-title" class="text-xl font-semibold text-[var(--c-text-strong)]" translate>
+				Coming next on the roadmap
+			</h2>
+			<ul class="mt-4 space-y-3 text-sm leading-6">
+				@for (item of type.later; track item) {
+					<li class="flex gap-3">
+						<span
+							class="material-symbols-outlined mt-0.5 text-[18px] text-[var(--c-accent)]"
+							aria-hidden="true"
+							>schedule</span
+						>
+						<span [translate]="item">{{ item }}</span>
+					</li>
+				}
+			</ul>
+		</section>
+	}
+
+	<section
+		class="mt-10 rounded-[var(--radius-card)] bg-[var(--c-bg-secondary)] p-8 sm:p-12"
+		aria-labelledby="cta-title"
+	>
+		<h2
+			id="cta-title"
+			class="text-2xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-3xl"
+			translate
+		>
+			Try it on the demo coffee shop
+		</h2>
+		<p class="mt-3 max-w-2xl text-base leading-8" translate>
+			Open the demo as an owner, a cashier or the kitchen. Nothing you change is saved.
+		</p>
+		<div class="mt-6 flex flex-wrap gap-3">
+			<a
+				class="theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] bg-[var(--c-primary)] px-6 py-3 text-sm font-semibold text-[var(--c-on-primary)] transition-colors hover:bg-[var(--c-primary-hover)]"
+				routerLink="/demo"
+				translate
+			>
+				Open the demo
+			</a>
+			<a
+				class="theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-6 py-3 text-sm font-semibold text-[var(--c-text-strong)] transition-colors hover:bg-[var(--c-bg-tertiary)]"
+				routerLink="/pricing"
+				translate
+			>
+				See plans and prices
+			</a>
+		</div>
+	</section>
+
+	<nav class="mt-14" aria-labelledby="others-title">
+		<h2 id="others-title" class="text-lg font-semibold text-[var(--c-text-strong)]" translate>
+			Other business types
+		</h2>
+		<ul class="mt-4 flex flex-wrap gap-3">
+			@for (other of others; track other.slug) {
+				<li>
+					<a
+						class="theme-focus inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+						[routerLink]="['/businesses', other.slug]"
+					>
+						<span class="material-symbols-outlined text-[20px] text-[var(--c-accent)]" aria-hidden="true">{{
+							other.icon
+						}}</span>
+						<span [translate]="other.name">{{ other.name }}</span>
+					</a>
+				</li>
+			}
+		</ul>
+	</nav>
+</div>

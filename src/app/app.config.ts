@@ -39,7 +39,7 @@ export const appConfig: ApplicationConfig = {
 		provideNgxUi(),
 		provideRouter(
 			routes,
-			// The landing CTA links to its own section with routerLink + fragment.
+			// Links with a fragment scroll to their section; other navigations open at the top.
 			withInMemoryScrolling({
 				anchorScrolling: 'enabled',
 				scrollPositionRestoration: 'enabled',

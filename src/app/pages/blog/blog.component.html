@@ -1,0 +1,50 @@
+<div class="mx-auto max-w-[var(--container)] px-4 py-10 sm:px-6 sm:py-14 lg:py-20">
+	<p class="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--c-accent)]" translate>
+		Blog
+	</p>
+	<h1
+		class="mt-3 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
+		translate
+	>
+		Notes on running a coffee shop
+	</h1>
+	<p class="mt-5 max-w-2xl text-base leading-8 sm:text-lg" translate>
+		Practical guides on money, the menu and the daily routine, from the team that builds Waiter
+		Cloud.
+	</p>
+
+	<ul class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+		@for (article of articles; track article.slug) {
+			<li>
+				<a
+					class="theme-focus group flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 transition-colors hover:border-[var(--c-accent)]"
+					[routerLink]="['/blog', article.slug]"
+				>
+					<span class="text-xs text-[var(--c-text-muted)]">
+						<time [attr.datetime]="article.date">{{ formatDate()(article.date) }}</time>
+						·
+						{{ article.minutes }} <span translate>min read</span>
+					</span>
+					<span
+						class="mt-3 text-lg font-semibold leading-7 text-[var(--c-text-strong)] group-hover:underline"
+						[translate]="article.title"
+						>{{ article.title }}</span
+					>
+					<span class="mt-3 flex-1 text-sm leading-7" [translate]="article.excerpt">{{
+						article.excerpt
+					}}</span>
+					<span
+						class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--c-accent)]"
+					>
+						<span translate>Read the article</span>
+						<span
+							class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-1"
+							aria-hidden="true"
+							>arrow_forward</span
+						>
+					</span>
+				</a>
+			</li>
+		}
+	</ul>
+</div>

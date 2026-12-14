@@ -16,16 +16,7 @@
 
 		<section class="w-card">
 			<h2 class="w-title" translate>Appearance</h2>
-			<p class="w-label mt-3" translate>Language</p>
-			<div class="w-tabs">
-				<button type="button" class="w-chip" [attr.aria-pressed]="language() === 'en'" (click)="setLanguage('en')">English</button>
-				<button type="button" class="w-chip" [attr.aria-pressed]="language() === 'ua'" (click)="setLanguage('ua')">Українська</button>
-			</div>
-			<p class="w-label mt-3" translate>Theme</p>
-			<div class="w-tabs">
-				<button type="button" class="w-chip" [attr.aria-pressed]="mode() !== 'dark'" (click)="setMode('light')" translate>Light</button>
-				<button type="button" class="w-chip" [attr.aria-pressed]="mode() === 'dark'" (click)="setMode('dark')" translate>Dark</button>
-			</div>
+			<app-preferences class="mt-3 block" />
 		</section>
 	</div>
 

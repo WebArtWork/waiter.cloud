@@ -78,7 +78,7 @@ sees the page backed by Firestore. Every page has a demo version.
 
 | Path          | Page                 | Contents                                                                                                                                                       | Roadmap IDs                         | Roles     | Live |
 | ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------- | ---- |
-| `/login`      | Sign in              | Google sign in, link to demo                                                                                                                                   | F-01                                | public    | yes  |
+| `/login`      | Sign in              | Google sign in, link to demo, language and theme                                                                                                               | F-01                                | public    | yes  |
 | `/demo`       | Demo                 | Pick a role and enter the seeded coffee shop                                                                                                                   | B-05                                | public    | n/a  |
 | `/onboarding` | Setup wizard         | Business and legal profile, first location, menu import, printer, PRRO, first sale                                                                             | F-02, F-03, B-02, B-03              | O         | yes: creates the business, owner, subdomain and first location |
 | `/dashboard`  | Dashboard            | Today: revenue, receipts, average check, top sellers, shift status, low stock, open orders                                                                     | R-01                                | O M       | no   |
@@ -94,7 +94,7 @@ sees the page backed by Firestore. Every page has a demo version.
 | `/guests`     | Guests and loyalty   | Guest base, visits and spend, stamp card, cashback, promo codes, gift cards                                                                                    | C-01..C-05                          | O M       | no   |
 | `/channels`   | Guest channels       | QR menu and table QR codes, website and domain, online ordering and pickup, online payments, reviews                                                           | G-01..G-06                          | O M       | no   |
 | `/settings`   | Settings             | Business and legal profile, locations, taxes, PRRO and KEP keys, card terminal, printers, receipt layout, plan and billing, legal texts, audit log              | F-02, F-03, F-05, L-03, L-10, P-03, P-04, B-01, B-04 | O (M: printers, receipt layout) | yes: name, legal details |
-| `/profile`    | Profile              | Own name, PIN for the till, businesses I belong to, sign out                                                                                                   | F-01, F-04                          | everyone  | yes  |
+| `/profile`    | Profile              | Own name, PIN for the till, businesses I belong to, language and theme, sign out                                                                               | F-01, F-04                          | everyone  | yes  |
 
 ### Guest pages (no CRM shell)
 

@@ -1,129 +1,38 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
-import { ThemeService } from '@wawjs/ngx-ui';
-import type { Language } from '@wawjs/ngx-translate';
-import type { AppLanguage } from '../../../environments/environment.prod';
 import { companyProfile } from '../../feature/company/company.data';
+import { SessionService } from '../../feature/session/session.service';
+import { tr } from '../../shared/i18n';
 
 @Component({
 	selector: 'app-topbar',
-	imports: [NgOptimizedImage, RouterLink, TranslateDirective],
+	imports: [NgOptimizedImage, RouterLink, RouterLinkActive, TranslateDirective],
 	templateUrl: './topbar.component.html',
-	styleUrl: './topbar.component.scss',
-	host: {
-		'(document:click)': 'onDocumentClick($event)',
-		'(document:keydown.escape)': 'onEscape()',
-	},
 })
 export class TopbarComponent {
-	private readonly _languageMenuRoot = viewChild<ElementRef<HTMLElement>>('languageMenuRoot');
-	private readonly _languageMenuToggle =
-		viewChild<ElementRef<HTMLButtonElement>>('languageMenuToggle');
 	private readonly _translateService = inject(TranslateService);
-	private readonly _themeService = inject(ThemeService);
 	private readonly _languageService = inject(LanguageService);
+	private readonly _session = inject(SessionService);
 
-	protected readonly mode = computed(() => this._themeService.mode() ?? 'light');
-	protected readonly languageMenuOpen = signal(false);
-	// The default language comes first, then the rest by number of speakers (environment
-	// `population`, in millions); ties keep the environment order.
-	protected readonly languages = computed(() => {
-		const defaultLanguage = this._languageService.defaultLanguage();
-
-		return this._languageService
-			.languages()
-			.map((language) => _toAppLanguage(language))
-			.sort(
-				(a, b) =>
-					Number(b.code === defaultLanguage) - Number(a.code === defaultLanguage) ||
-					b.population - a.population,
-			);
-	});
 	protected readonly company = companyProfile;
 	protected readonly navLinks = [
-		{ label: 'Features', fragment: 'features' },
-		{ label: 'First milestone', fragment: 'milestone' },
-		{ label: 'Contact', fragment: 'contact' },
+		{ label: tr('Pricing'), path: '/pricing' },
+		{ label: tr('For your business'), path: '/businesses' },
+		{ label: tr('Blog'), path: '/blog' },
 	];
-	protected readonly activeLanguage = this._languageService.language;
-	protected readonly currentLanguage = computed(() =>
-		_toAppLanguage(this._languageService.getLanguage(this.activeLanguage())),
-	);
-	protected readonly toggleLabel = computed(() => {
-		this.activeLanguage();
-		return this.mode() === 'dark'
-			? this._translateService.translate('Switch to light mode')()
-			: this._translateService.translate('Switch to dark mode')();
+	/** The mobile menu below the bar (the links sit inline from the md breakpoint). */
+	protected readonly menuOpen = signal(false);
+	protected readonly menuLabel = computed(() => {
+		this._languageService.language();
+		return this._translateService.translate(this.menuOpen() ? tr('Close menu') : tr('Open menu'))();
 	});
-	protected readonly languageMenuLabel = computed(() => {
-		this.activeLanguage();
-		return this._translateService.translate('Open language menu')();
+	/** A live or demo session opens its profile; a visitor goes to sign in (language and theme live on both). */
+	private readonly _hasSession = computed(() => this._session.isLive() || !!this._session.demoRole());
+	protected readonly profileLink = computed(() => (this._hasSession() ? '/profile' : '/login'));
+	protected readonly profileLabel = computed(() => {
+		this._languageService.language();
+		return this._translateService.translate(this._hasSession() ? 'Profile' : 'Sign in')();
 	});
-	protected readonly languageCycleLabel = computed(() => {
-		this.activeLanguage();
-		return `${this._translateService.translate('Switch language to')()} ${this.getNextLanguage().nativeName}`;
-	});
-
-	protected toggleMode() {
-		const nextMode = this.mode() === 'dark' ? 'light' : 'dark';
-		this._themeService.setMode(nextMode);
-	}
-
-	protected nextLanguage() {
-		return this.setLanguage(this.getNextLanguage());
-	}
-
-	protected toggleLanguageMenu() {
-		this.languageMenuOpen.update((open) => !open);
-	}
-
-	protected onDocumentClick(event: MouseEvent) {
-		if (!this.languageMenuOpen()) {
-			return;
-		}
-
-		const root = this._languageMenuRoot()?.nativeElement;
-
-		if (root && event.target instanceof Node && !root.contains(event.target)) {
-			this.languageMenuOpen.set(false);
-		}
-	}
-
-	protected onEscape() {
-		if (!this.languageMenuOpen()) {
-			return;
-		}
-
-		this.languageMenuOpen.set(false);
-		this._languageMenuToggle()?.nativeElement.focus();
-	}
-
-	/** Translations are signals, so the page updates in place; no navigation is needed. */
-	protected async setLanguage(language: AppLanguage) {
-		await this._translateService.setLanguage(language.code);
-		this.languageMenuOpen.set(false);
-	}
-
-	protected getNextLanguage() {
-		const languages = this.languages();
-		const currentCode = this.currentLanguage().code;
-		const currentIndex = languages.findIndex((language) => language.code === currentCode);
-
-		return languages[(currentIndex + 1) % languages.length] ?? languages[0]!;
-	}
-}
-
-function _toAppLanguage(language: Language | undefined): AppLanguage {
-	const fallback: AppLanguage = {
-		code: 'en',
-		name: 'English',
-		nativeName: 'English',
-		flagSrc: 'flags/united-kingdom.svg',
-		htmlLang: 'en',
-		population: 0,
-	};
-
-	return { ...fallback, ...(language as Partial<AppLanguage> | undefined) };
 }

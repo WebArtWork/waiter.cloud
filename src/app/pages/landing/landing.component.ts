@@ -3,17 +3,12 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { companyProfile } from '../../feature/company/company.data';
+import { BUSINESS_TYPES } from '../businesses/businesses.data';
 
 interface IconCard {
 	icon: string;
 	title: string;
 	text: string;
-}
-
-interface FeatureGroup {
-	icon: string;
-	title: string;
-	items: string[];
 }
 
 interface DayStep {
@@ -81,66 +76,7 @@ export class LandingComponent {
 		},
 	];
 
-	protected readonly featureGroups: FeatureGroup[] = [
-		{
-			icon: 'qr_code_2',
-			title: 'For guests',
-			items: [
-				'QR menu that opens without an app',
-				'Order and pay from the table',
-				'Online ordering website on your own domain',
-				'Pickup and delivery',
-				'Table booking',
-				'Reviews and a call-the-waiter button',
-			],
-		},
-		{
-			icon: 'point_of_sale',
-			title: 'At the counter',
-			items: [
-				'Cashier (POS) on a tablet or phone',
-				'Cash, card and online payments',
-				'Fiscal receipts through a software cash register (PRRO)',
-				'Order screen for baristas and the kitchen',
-				'Tips for the team',
-				'Keeps selling when the internet drops',
-			],
-		},
-		{
-			icon: 'inventory_2',
-			title: 'Back office',
-			items: [
-				'Stock, recipes and food cost',
-				'Suppliers and purchase orders',
-				'Write-offs and stocktaking',
-				'Staff, shifts and payroll',
-				'Cash in the till and expenses',
-			],
-		},
-		{
-			icon: 'gavel',
-			title: 'Reports and legal',
-			items: [
-				'Shift opening and closing with X and Z reports',
-				'Sales, profit and product reports',
-				'Income ledger for sole proprietors (FOP)',
-				'Exports for your accountant',
-				'All data safely stored in the cloud',
-			],
-		},
-		{
-			icon: 'loyalty',
-			title: 'Growth',
-			items: [
-				'Loyalty program and cashback',
-				'Promo codes and happy hours',
-				'Customer base (CRM)',
-				'Email and SMS campaigns',
-				'Delivery platform orders in one place',
-				'Marketing analytics and ad pixels',
-			],
-		},
-	];
+	protected readonly businessTypes = BUSINESS_TYPES;
 
 	protected readonly day: DayStep[] = [
 		{

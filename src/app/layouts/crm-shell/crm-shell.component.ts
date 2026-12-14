@@ -2,10 +2,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
-import { ThemeService } from '@wawjs/ngx-ui';
+import { TranslateDirective } from '@wawjs/ngx-translate';
 import { SessionService } from '../../feature/session/session.service';
-import { tr } from '../../shared/i18n';
 import { planFor, planIncludes, PLANS } from '../../shared/plan';
 import {
 	LIVE_PAGES,
@@ -36,9 +34,6 @@ interface NavItem extends PageInfo {
 export class CrmShellComponent {
 	private readonly _router = inject(Router);
 	private readonly _route = inject(ActivatedRoute);
-	private readonly _languageService = inject(LanguageService);
-	private readonly _translateService = inject(TranslateService);
-	private readonly _themeService = inject(ThemeService);
 	protected readonly session = inject(SessionService);
 
 	readonly title = input.required<string>();
@@ -81,21 +76,6 @@ export class CrmShellComponent {
 		const bottom = this.bottomItems().map((item) => item.key);
 		return this.items().filter((item) => !bottom.includes(item.key));
 	});
-	protected readonly languageLabel = computed(() =>
-		this._languageService.language() === 'ua' ? 'English' : 'Українська',
-	);
-	protected readonly modeLabel = computed(() =>
-		this._themeService.mode() === 'dark' ? tr('Light mode') : tr('Dark mode'),
-	);
-
-	protected toggleLanguage() {
-		void this._translateService.setLanguage(this._languageService.language() === 'ua' ? 'en' : 'ua');
-	}
-
-	protected toggleMode() {
-		this._themeService.setMode(this._themeService.mode() === 'dark' ? 'light' : 'dark');
-	}
-
 	protected exitDemo() {
 		this.session.clear();
 		this.moreOpen.set(false);

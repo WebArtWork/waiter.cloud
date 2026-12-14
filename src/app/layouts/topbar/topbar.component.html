@@ -8,6 +8,7 @@
 			aria-label="Go to home page"
 			class="inline-flex min-h-11 min-w-11 items-center gap-3"
 			routerLink="/"
+			(click)="menuOpen.set(false)"
 		>
 			<img
 				class="h-10 w-auto"
@@ -25,12 +26,12 @@
 		</a>
 
 		<nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-			@for (link of navLinks; track link.fragment) {
+			@for (link of navLinks; track link.path) {
 				<a
 					class="theme-focus inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-[var(--c-text)] transition-colors hover:bg-[var(--c-bg-tertiary)] hover:text-[var(--c-text-strong)]"
-					routerLink="/"
-					[fragment]="link.fragment"
-					queryParamsHandling="preserve"
+					[routerLink]="link.path"
+					routerLinkActive="bg-[var(--c-bg-tertiary)] text-[var(--c-text-strong)]!"
+					ariaCurrentWhenActive="page"
 					[translate]="link.label"
 				>
 					{{ link.label }}
@@ -39,89 +40,51 @@
 		</nav>
 
 		<div class="flex items-center gap-2">
-			<div
-				#languageMenuRoot
-				class="relative flex items-center gap-1 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] p-1 shadow-[var(--shadow-sm)]"
-			>
-				<button
-					class="theme-interactive theme-focus inline-flex h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)]"
-					[attr.aria-label]="languageCycleLabel()"
-					(click)="nextLanguage()"
-					type="button"
-				>
-					<img
-						class="h-5 w-7 rounded-[4px] border border-black/10 object-cover"
-						[alt]="currentLanguage().nativeName"
-						[ngSrc]="currentLanguage().flagSrc"
-						width="28"
-						height="20"
-						priority
-					/>
-				</button>
-
-				<button
-					#languageMenuToggle
-					class="theme-interactive theme-focus inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
-					[attr.aria-controls]="languageMenuOpen() ? 'topbar-language-menu' : null"
-					[attr.aria-expanded]="languageMenuOpen()"
-					[attr.aria-label]="languageMenuLabel()"
-					(click)="toggleLanguageMenu()"
-					type="button"
-				>
-					<span class="material-symbols-outlined text-[20px]" aria-hidden="true">
-						arrow_drop_down
-					</span>
-				</button>
-
-				@if (languageMenuOpen()) {
-					<div
-						id="topbar-language-menu"
-						class="absolute right-0 top-[calc(100%+0.5rem)] z-50 min-w-48 max-h-[calc(100dvh-6rem)] overflow-x-hidden overflow-y-auto rounded-2xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] p-1 shadow-[var(--shadow-md)]"
-					>
-						@for (language of languages(); track language.code) {
-							<button
-								class="theme-interactive theme-focus flex min-h-11 w-full items-center gap-3 rounded-[calc(var(--radius-btn)-0.25rem)] px-3 py-2 text-left text-sm text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)]"
-								[attr.aria-current]="
-									language.code === activeLanguage() ? 'true' : null
-								"
-								(click)="setLanguage(language)"
-								type="button"
-							>
-								<img
-									class="h-5 w-7 rounded-[4px] border border-black/10 object-cover"
-									alt=""
-									[ngSrc]="language.flagSrc"
-									width="28"
-									height="20"
-								/>
-								<span>{{ language.nativeName }}</span>
-							</button>
-						}
-					</div>
-				}
-			</div>
-
-			<button
+			<a
 				class="theme-interactive theme-focus inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
-				[attr.aria-label]="toggleLabel()"
-				(click)="toggleMode()"
-				type="button"
+				[routerLink]="profileLink()"
+				[attr.aria-label]="profileLabel()"
+				[attr.title]="profileLabel()"
 			>
-				<!-- Both icons are rendered; the stylesheet shows the one for <html data-mode>, which the inline
-				     script in index.html sets before first paint, so the prerendered icon is never wrong. -->
-				<span
-					class="topbar-mode-icon topbar-mode-icon--light material-symbols-outlined text-[22px]"
-					aria-hidden="true"
-				>
-					dark_mode
-				</span>
-				<span
-					class="topbar-mode-icon topbar-mode-icon--dark material-symbols-outlined text-[22px]"
-					aria-hidden="true"
-				>
-					light_mode
-				</span>
+				<span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_circle</span>
+			</a>
+			<button
+				type="button"
+				class="theme-interactive theme-focus inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)] md:hidden"
+				aria-controls="mobile-menu"
+				[attr.aria-expanded]="menuOpen()"
+				[attr.aria-label]="menuLabel()"
+				(click)="menuOpen.set(!menuOpen())"
+			>
+				<span class="material-symbols-outlined text-[24px]" aria-hidden="true">{{
+					menuOpen() ? 'close' : 'menu'
+				}}</span>
 			</button>
 		</div>
 	</div>
+
+	@if (menuOpen()) {
+		<nav
+			id="mobile-menu"
+			class="border-t border-[var(--c-border)] px-4 pb-4 pt-2 md:hidden"
+			aria-label="Main navigation"
+		>
+			<ul class="flex flex-col">
+				@for (link of navLinks; track link.path) {
+					<li>
+						<a
+							class="theme-focus flex min-h-12 items-center rounded-[var(--radius-btn)] px-3 text-base font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+							[routerLink]="link.path"
+							routerLinkActive="bg-[var(--c-bg-tertiary)] text-[var(--c-accent)]!"
+							ariaCurrentWhenActive="page"
+							[translate]="link.label"
+							(click)="menuOpen.set(false)"
+						>
+							{{ link.label }}
+						</a>
+					</li>
+				}
+			</ul>
+		</nav>
+	}
 </header>

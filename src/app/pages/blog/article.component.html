@@ -1,0 +1,100 @@
+<article class="mx-auto max-w-[var(--container)] px-4 py-10 sm:px-6 sm:py-14 lg:py-20">
+	<nav class="text-sm" aria-label="Breadcrumb">
+		<a
+			class="theme-focus inline-flex min-h-11 items-center gap-1 font-medium text-[var(--c-accent)] hover:underline"
+			routerLink="/blog"
+		>
+			<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+			<span translate>All articles</span>
+		</a>
+	</nav>
+
+	<div class="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
+		<div class="min-w-0 max-w-2xl">
+			<header>
+				<p class="text-sm text-[var(--c-text-muted)]">
+					<time [attr.datetime]="article.date">{{ formatDate()(article.date) }}</time>
+					·
+					{{ article.minutes }} <span translate>min read</span>
+				</p>
+				<h1
+					class="mt-3 text-3xl font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
+					[translate]="article.title"
+				>
+					{{ article.title }}
+				</h1>
+				<p class="mt-5 text-lg leading-8" [translate]="article.excerpt">{{ article.excerpt }}</p>
+			</header>
+
+			<div class="mt-8 space-y-5 text-base leading-8">
+				@for (block of article.body; track $index) {
+					@switch (block.type) {
+						@case ('p') {
+							<p [translate]="block.text">{{ block.text }}</p>
+						}
+						@case ('h2') {
+							<h2
+								class="pt-4 text-2xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)]"
+								[translate]="block.text"
+							>
+								{{ block.text }}
+							</h2>
+						}
+						@case ('ul') {
+							<ul class="space-y-3">
+								@for (item of block.items; track item) {
+									<li class="flex gap-3">
+										<span
+											class="material-symbols-outlined mt-1.5 text-[18px] text-[var(--c-accent)]"
+											aria-hidden="true"
+											>check</span
+										>
+										<span [translate]="item">{{ item }}</span>
+									</li>
+								}
+							</ul>
+						}
+					}
+				}
+			</div>
+		</div>
+
+		<aside class="lg:pt-10">
+			<app-screenshot [screen]="article.cover.screen" [caption]="article.cover.caption" />
+			<a
+				class="theme-focus mt-6 flex min-h-12 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--c-primary)] px-6 py-3 text-sm font-semibold text-[var(--c-on-primary)] transition-colors hover:bg-[var(--c-primary-hover)]"
+				routerLink="/demo"
+				translate
+			>
+				Open the demo
+			</a>
+		</aside>
+	</div>
+
+	@if (more.length) {
+		<nav class="mt-16 border-t border-[var(--c-border)] pt-10" aria-labelledby="more-title">
+			<h2 id="more-title" class="text-xl font-semibold text-[var(--c-text-strong)]" translate>
+				More articles
+			</h2>
+			<ul class="mt-5 grid gap-5 md:grid-cols-2">
+				@for (item of more; track item.slug) {
+					<li>
+						<a
+							class="theme-focus flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 transition-colors hover:border-[var(--c-accent)]"
+							[routerLink]="['/blog', item.slug]"
+						>
+							<span
+								class="text-lg font-semibold leading-7 text-[var(--c-text-strong)]"
+								[translate]="item.title"
+								>{{ item.title }}</span
+							>
+							<span class="mt-2 text-sm leading-7" [translate]="item.excerpt">{{
+								item.excerpt
+							}}</span>
+						</a>
+					</li>
+				}
+			</ul>
+		</nav>
+	}
+</article>

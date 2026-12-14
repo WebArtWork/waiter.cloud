@@ -30,12 +30,10 @@
 				</a>
 				<a
 					class="theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-6 py-3 text-sm font-semibold text-[var(--c-text-strong)] transition-colors hover:bg-[var(--c-bg-tertiary)]"
-					routerLink="/"
-					fragment="features"
-					queryParamsHandling="preserve"
+					routerLink="/pricing"
 					translate
 				>
-					See what we are building
+					See plans and features
 				</a>
 			</div>
 		</div>
@@ -154,11 +152,11 @@
 		</ul>
 	</section>
 
-	<!-- Features -->
+	<!-- Business types -->
 	<section
-		id="features"
-		class="scroll-mt-8 border-t border-[var(--c-border)] py-14 sm:py-20"
-		aria-labelledby="features-title"
+		id="businesses"
+		class="border-t border-[var(--c-border)] py-14 sm:py-20"
+		aria-labelledby="businesses-title"
 	>
 		<p
 			class="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--c-accent)]"
@@ -167,7 +165,7 @@
 			What we are building
 		</p>
 		<h2
-			id="features-title"
+			id="businesses-title"
 			class="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.02em] text-[var(--c-text-strong)] sm:text-4xl"
 			translate
 		>
@@ -177,38 +175,42 @@
 			One account for the counter, the guests, the back office and the paperwork. Each part
 			works on its own, and together they share one menu, one stock and one set of reports.
 		</p>
-		<div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-			@for (group of featureGroups; track group.title) {
-				<article
-					class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
-				>
-					<div class="flex items-center gap-3">
+		<ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+			@for (type of businessTypes; track type.slug) {
+				<li>
+					<a
+						class="theme-focus flex h-full items-center gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 transition-colors hover:border-[var(--c-accent)] lg:flex-col lg:items-start"
+						[routerLink]="['/businesses', type.slug]"
+					>
 						<span
 							class="material-symbols-outlined text-[28px] text-[var(--c-accent)]"
 							aria-hidden="true"
-							>{{ group.icon }}</span
+							>{{ type.icon }}</span
 						>
-						<h3
-							class="text-lg font-semibold text-[var(--c-text-strong)]"
-							[translate]="group.title"
+						<span
+							class="text-base font-semibold text-[var(--c-text-strong)]"
+							[translate]="type.name"
+							>{{ type.name }}</span
 						>
-							{{ group.title }}
-						</h3>
-					</div>
-					<ul class="mt-5 space-y-3 text-sm leading-6">
-						@for (item of group.items; track item) {
-							<li class="flex gap-3">
-								<span
-									class="material-symbols-outlined mt-0.5 text-[18px] text-[var(--c-accent)]"
-									aria-hidden="true"
-									>check</span
-								>
-								<span [translate]="item">{{ item }}</span>
-							</li>
-						}
-					</ul>
-				</article>
+					</a>
+				</li>
 			}
+		</ul>
+		<div class="mt-8 flex flex-wrap gap-3">
+			<a
+				class="theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] bg-[var(--c-primary)] px-6 py-3 text-sm font-semibold text-[var(--c-on-primary)] transition-colors hover:bg-[var(--c-primary-hover)]"
+				routerLink="/pricing"
+				translate
+			>
+				See plans and features
+			</a>
+			<a
+				class="theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-6 py-3 text-sm font-semibold text-[var(--c-text-strong)] transition-colors hover:bg-[var(--c-bg-tertiary)]"
+				routerLink="/demo"
+				translate
+			>
+				Open the demo
+			</a>
 		</div>
 	</section>
 
