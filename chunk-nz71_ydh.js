@@ -1,0 +1,1 @@
+import{D as a$1}from"./main-6I5VBZAQ.js";var p;var a;var s=()=>p??=import(`./chunk-yeb7qmom.js`).then(({getApps:e,initializeApp:r})=>e()[0]??r(a$1.firebase));var n=()=>a??=Promise.all([import(`./chunk-BzD5KS08.js`),s()]).then(([{initializeFirestore:e,persistentLocalCache:r,persistentMultipleTabManager:i},o])=>e(o,{localCache:r({tabManager:i()})}));export{s as n,n as t};

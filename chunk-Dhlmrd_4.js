@@ -1,0 +1,1 @@
+import{L as AO,Lt as wo,kt as p}from"./main-6I5VBZAQ.js";function g(){let r=p(AO);return wo(()=>{let a=new Intl.DateTimeFormat(r.language()===`ua`?`uk-UA`:`en-GB`,{day:`numeric`,month:`long`,year:`numeric`,timeZone:`UTC`});return i=>a.format(new Date(i))})}export{g as t};

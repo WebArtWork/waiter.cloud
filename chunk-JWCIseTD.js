@@ -1,0 +1,1 @@
+function t(i){i.body.classList.add(`w-printing`),i.defaultView?.print(),i.body.classList.remove(`w-printing`)}export{t};
