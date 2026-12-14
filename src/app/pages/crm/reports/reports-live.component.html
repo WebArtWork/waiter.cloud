@@ -1,0 +1,115 @@
+<app-crm-shell title="Reports">
+	@if (receipts.error()) {
+		<p class="no-print mb-3 text-sm w-negative" role="alert" [translate]="receipts.error()">{{ receipts.error() }}</p>
+	}
+	<div class="no-print flex flex-wrap items-center justify-between gap-2">
+		<div class="w-tabs" role="tablist">
+			@for (item of tabs; track item.key) {
+				<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+			}
+		</div>
+		<div class="w-tabs">
+			@for (item of periods; track item.key) {
+				<button type="button" class="w-chip" [attr.aria-pressed]="period() === item.key" (click)="period.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+			}
+		</div>
+	</div>
+	<p class="no-print mt-2 w-muted">{{ range().from }} – {{ range().to }}</p>
+
+	@switch (tab()) {
+		@case ('sales') {
+			<dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+				<div class="w-kpi"><dt translate>Sales</dt><dd>{{ money(salesTotal()) }}</dd></div>
+				<div class="w-kpi"><dt translate>Receipts</dt><dd>{{ soldCount() }}</dd></div>
+				<div class="w-kpi"><dt translate>Average check</dt><dd>{{ money(salesTotal() / (soldCount() || 1)) }}</dd></div>
+				<div class="w-kpi"><dt translate>Refunds</dt><dd>{{ money(refunds()) }}</dd></div>
+			</dl>
+			<div class="mt-4 grid gap-4 lg:grid-cols-2">
+				@for (block of blocks(); track block.title) {
+					<section class="w-card">
+						<h2 class="w-title" [translate]="block.title">{{ block.title }}</h2>
+						<ul class="mt-3 space-y-3">
+							@for (row of block.rows; track row.label) {
+								<li class="text-sm">
+									<div class="flex justify-between gap-3">
+										@if (row.translate) {
+											<span [translate]="row.label">{{ row.label }}</span>
+										} @else {
+											<span>{{ row.label }}</span>
+										}
+										<span class="font-semibold">{{ money(row.amount) }}</span>
+									</div>
+									<div class="w-bar mt-1"><span [style.width.%]="salesTotal() ? (row.amount / salesTotal()) * 100 : 0"></span></div>
+								</li>
+							} @empty {
+								<li class="w-muted" translate>No sales in this period.</li>
+							}
+						</ul>
+					</section>
+				}
+			</div>
+		}
+		@case ('items') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<table class="w-table">
+					<thead>
+						<tr>
+							<th translate>Item</th><th class="num" translate>Sold</th><th class="num" translate>Revenue</th>
+							@if (showProfit) {
+								<th class="num" translate>Gross profit</th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						@for (row of itemRows(); track row.name) {
+							<tr>
+								<td>{{ row.name }}</td><td class="num">{{ row.qty }}</td><td class="num">{{ money(row.revenue) }}</td>
+								@if (showProfit) {
+									<td class="num">{{ money(row.profit) }}</td>
+								}
+							</tr>
+						} @empty {
+							<tr><td colspan="4" class="w-muted" translate>No sales in this period.</td></tr>
+						}
+					</tbody>
+				</table>
+			</section>
+		}
+		@case ('legal') {
+			<section class="w-card w-print-area mt-4">
+				<h2 class="w-title"><span translate>Income ledger</span>, {{ range().from }} – {{ range().to }}</h2>
+				<p class="w-muted">{{ business.profile().legalName }} · {{ business.profile().taxId }}</p>
+				<div class="mt-3 overflow-x-auto">
+					<table class="w-table">
+						<thead>
+							<tr><th translate>Date</th><th class="num" translate>Cash</th><th class="num" translate>Card</th><th class="num" translate>Income</th></tr>
+						</thead>
+						<tbody>
+							@for (day of ledger(); track day.date) {
+								<tr><td>{{ day.date }}</td><td class="num">{{ money(day.cash) }}</td><td class="num">{{ money(day.card) }}</td><td class="num">{{ money(day.total) }}</td></tr>
+							}
+							<tr class="font-semibold"><td translate>Total</td><td></td><td></td><td class="num">{{ money(ledgerTotal()) }}</td></tr>
+						</tbody>
+					</table>
+				</div>
+				@if (taxRate()) {
+					<dl class="mt-4 grid grid-cols-2 gap-3">
+						<div class="w-kpi"><dt translate>Single tax, 5%</dt><dd>{{ money(singleTax()) }}</dd></div>
+					</dl>
+				}
+				<p class="mt-3 text-sm" translate>An estimate for planning. Your accountant files the declaration.</p>
+			</section>
+			<div class="no-print mt-3 flex flex-wrap gap-2">
+				<button type="button" class="w-btn" (click)="print()">
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+					<span translate>Print</span>
+				</button>
+				<button type="button" class="w-btn" (click)="exportCsv()">
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+					<span translate>Export CSV for the accountant</span>
+				</button>
+			</div>
+		}
+		@default {}
+	}
+</app-crm-shell>

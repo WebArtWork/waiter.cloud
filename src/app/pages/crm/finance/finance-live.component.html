@@ -1,0 +1,136 @@
+<app-crm-shell title="Money">
+	@if (receipts.error() || expenses.error()) {
+		<p class="mb-3 text-sm w-negative" role="alert" [translate]="receipts.error() || expenses.error()">{{ receipts.error() || expenses.error() }}</p>
+	}
+	<dl class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+		<div class="w-kpi"><dt translate>Money on all accounts</dt><dd>{{ money(balance()) }}</dd></div>
+		<div class="w-kpi"><dt translate>Profit this month</dt><dd>{{ money(thisMonth()?.profit ?? 0) }}</dd></div>
+		<div class="w-kpi col-span-2 lg:col-span-1"><dt translate>Expenses this month</dt><dd>{{ money(monthExpenses()) }}</dd></div>
+	</dl>
+
+	<div class="w-tabs mt-4" role="tablist">
+		@for (item of tabs; track item.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+		}
+	</div>
+
+	@switch (tab()) {
+		@case ('pnl') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<table class="w-table">
+					<thead>
+						<tr><th translate>Month</th><th class="num" translate>Revenue</th><th class="num" translate>Food cost</th><th class="num" translate>Payroll</th><th class="num" translate>Other expenses</th><th class="num" translate>Profit</th></tr>
+					</thead>
+					<tbody>
+						@for (row of pnl(); track row.month) {
+							<tr>
+								<td class="whitespace-nowrap">{{ row.month }}</td>
+								<td class="num">{{ money(row.revenue) }}</td>
+								<td class="num">{{ money(row.foodCost) }}</td>
+								<td class="num">{{ money(row.payroll) }}</td>
+								<td class="num">{{ money(row.expenses) }}</td>
+								<td class="num font-semibold" [class.w-negative]="row.profit < 0">{{ money(row.profit) }} · {{ percent(row.margin) }}</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</section>
+			<p class="mt-3 w-muted" translate>Food cost comes from recipes at the moment of sale. Supplies bought are not counted twice.</p>
+		}
+		@case ('expenses') {
+			@if (canEdit) {
+				<form class="w-card mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5" (submit)="$event.preventDefault(); addExpense()" novalidate>
+					<div>
+						<label class="w-label" for="ex-day" translate>Date</label>
+						<input id="ex-day" class="w-input" type="date" [formField]="expenseForm.day" />
+					</div>
+					<div>
+						<label class="w-label" for="ex-cat" translate>Category</label>
+						<select id="ex-cat" class="w-input" [formField]="expenseForm.category">
+							@for (category of categories; track category) {
+								<option [value]="category" [translate]="category">{{ category }}</option>
+							}
+						</select>
+					</div>
+					<div class="col-span-2 lg:col-span-1">
+						<label class="w-label" for="ex-note" translate>Note</label>
+						<input id="ex-note" class="w-input" [formField]="expenseForm.note" />
+					</div>
+					<div>
+						<label class="w-label" for="ex-amount" translate>Amount, ₴</label>
+						<input id="ex-amount" class="w-input" type="number" inputmode="decimal" [formField]="expenseForm.amount" />
+					</div>
+					<button type="submit" class="w-btn w-btn--primary self-end" [disabled]="expenseForm().invalid()" translate>Add expense</button>
+				</form>
+			}
+			<ul class="mt-4 space-y-2">
+				@for (expense of expenses.items(); track expense.id) {
+					<li class="w-card flex items-center justify-between gap-3">
+						<div class="min-w-0">
+							<p class="font-semibold text-[var(--c-text-strong)]" [translate]="expense.category">{{ expense.category }}</p>
+							<p class="w-muted">{{ expense.day }} · {{ expense.note }}</p>
+						</div>
+						<div class="flex items-center gap-2">
+							<span class="whitespace-nowrap font-semibold">{{ money(expense.amount) }}</span>
+							@if (canEdit) {
+								<button type="button" class="w-btn w-btn--sm" aria-label="Delete" (click)="removeExpense(expense)">
+									<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+								</button>
+							}
+						</div>
+					</li>
+				} @empty {
+					<li class="w-empty" translate>No expenses in the last three months.</li>
+				}
+			</ul>
+		}
+		@case ('accounts') {
+			<dl class="mt-4 grid gap-3 md:grid-cols-3">
+				@for (account of accounts.items(); track account.id) {
+					<div class="w-kpi">
+						<dt>{{ account.name }}</dt>
+						<dd>{{ money(account.balance) }}</dd>
+						@if (canEdit) {
+							<button type="button" class="w-btn w-btn--sm mt-2" (click)="editAccount(account)" translate>Edit</button>
+						}
+					</div>
+				} @empty {
+					<p class="w-empty md:col-span-3" translate>No accounts yet. Add the till cash, the bank account and the card terminal.</p>
+				}
+			</dl>
+			@if (canEdit) {
+				<form class="w-card mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4" (submit)="$event.preventDefault(); saveAccount()" novalidate>
+					<div class="col-span-2 lg:col-span-1">
+						<label class="w-label" for="ac-name" translate>Account name</label>
+						<input id="ac-name" class="w-input" [formField]="accountForm.name" />
+					</div>
+					<div>
+						<label class="w-label" for="ac-kind" translate>Type</label>
+						<select id="ac-kind" class="w-input" [formField]="accountForm.kind">
+							@for (kind of kinds; track kind.key) {
+								<option [value]="kind.key" [translate]="kind.label">{{ kind.label }}</option>
+							}
+						</select>
+					</div>
+					<div>
+						<label class="w-label" for="ac-balance" translate>Balance, ₴</label>
+						<input id="ac-balance" class="w-input" type="number" inputmode="decimal" [formField]="accountForm.balance" />
+					</div>
+					<div class="col-span-2 flex gap-2 self-end lg:col-span-1">
+						<button type="submit" class="w-btn w-btn--primary flex-1" [disabled]="accountForm().invalid()">
+							@if (editingAccount()) {
+								<span translate>Save</span>
+							} @else {
+								<span translate>Add account</span>
+							}
+						</button>
+						@if (editingAccount()) {
+							<button type="button" class="w-btn w-btn--danger" (click)="removeAccount()" translate>Delete</button>
+						}
+					</div>
+				</form>
+			}
+		}
+		@default {}
+	}
+</app-crm-shell>

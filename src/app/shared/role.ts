@@ -78,7 +78,21 @@ export const ROLE_NAV: Record<Role, string[]> = {
  * Pages backed by real Firestore data (CRM.md → Product shape). A signed-in business sees only these;
  * every other page stays demo only until it is wired to Firestore. Add a path when it goes live.
  */
-export const LIVE_PAGES: string[] = ['menu', 'staff', 'settings'];
+export const LIVE_PAGES: string[] = [
+	'dashboard',
+	'pos',
+	'orders',
+	'shift',
+	'receipts',
+	'menu',
+	'stock',
+	'staff',
+	'finance',
+	'reports',
+	'guests',
+	'channels',
+	'settings',
+];
 
 /** Shell pages every role opens, in the demo and live. */
 export const SHELL_PAGES = ['profile'];
@@ -129,7 +143,9 @@ export function isPageAvailable(role: Role, plan: Plan | null, page: string): bo
 /** Home page for a role: in a live session the first live page it may open. */
 export function defaultPageFor(role: Role, plan: Plan | null = getDemoPlan()): string | null {
 	if (isLiveSession()) {
-		return ROLE_PAGES[role].find((page) => LIVE_PAGES.includes(page)) ?? 'profile';
+		return LIVE_PAGES.includes(ROLE_HOME[role])
+			? ROLE_HOME[role]
+			: (ROLE_PAGES[role].find((page) => LIVE_PAGES.includes(page)) ?? 'profile');
 	}
 
 	if (plan && planIncludes(plan, ROLE_HOME[role])) {

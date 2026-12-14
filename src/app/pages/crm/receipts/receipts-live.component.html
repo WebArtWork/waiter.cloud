@@ -1,0 +1,67 @@
+<app-crm-shell title="Receipts">
+	<p class="no-print rounded-[var(--radius-card)] bg-[var(--c-bg-secondary)] p-3 text-sm" translate>
+		Receipts are not sent to the tax service yet. Connecting a PRRO is planned for the next release.
+	</p>
+	@if (receipts.error() || sales.error()) {
+		<p class="no-print mt-3 text-sm w-negative" role="alert" [translate]="receipts.error() || sales.error()">{{ receipts.error() || sales.error() }}</p>
+	}
+	<div class="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4">
+		<section class="no-print">
+			<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+				<input class="w-input" type="search" placeholder="Receipt number or item" aria-label="Receipt number or item" [value]="query()" (input)="query.set(inputValue($event))" />
+				<input class="w-input" type="date" aria-label="Date" [max]="today" [value]="day()" (change)="setDay(inputValue($event))" />
+			</div>
+			@if (receipts.loading()) {
+				<p class="w-empty mt-3" translate>Loading receipts</p>
+			}
+			<ul class="mt-3 space-y-2">
+				@for (receipt of visible(); track receipt.id) {
+					<li>
+						<button type="button" class="w-card theme-focus flex w-full items-center justify-between gap-3 text-left" [class.w-selected]="selectedId() === receipt.id" (click)="selectedId.set(receipt.id)">
+							<span class="min-w-0">
+								<span class="block font-semibold text-[var(--c-text-strong)]">№ {{ receipt.number }} · {{ timeOf(receipt.createdAt) }}</span>
+								<span class="w-muted"><span [translate]="methodLabel[receipt.method]">{{ methodLabel[receipt.method] }}</span> · {{ receipt.cashierName }}</span>
+							</span>
+							<span class="text-right">
+								<span class="block font-semibold">{{ money(receipt.total) }}</span>
+								@if (receipt.refunded) {
+									<span class="w-badge w-badge--danger" translate>Refunded</span>
+								}
+							</span>
+						</button>
+					</li>
+				} @empty {
+					@if (!receipts.loading()) {
+						<li class="w-empty" translate>Nothing found.</li>
+					}
+				}
+			</ul>
+		</section>
+
+		@if (selected(); as receipt) {
+			<div class="w-sheet-backdrop lg:static lg:block lg:bg-transparent lg:p-0" (click)="selectedId.set(null)">
+				<aside class="w-sheet lg:sticky lg:top-20 lg:max-h-none lg:rounded-[var(--radius-card)]" aria-label="Receipt" (click)="$event.stopPropagation()">
+					<div class="w-print-area">
+						<app-receipt-view [receipt]="receiptView(receipt)" [business]="business.profile().name" [legal]="business.profile()" />
+					</div>
+					<div class="no-print mt-4 space-y-2">
+						@if (receipt.refund; as refund) {
+							<p class="text-sm"><span translate>Refund reason</span>: {{ refund.reason }} · {{ refund.byName }}</p>
+						}
+						<button type="button" class="w-btn w-full" (click)="print()">
+							<span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+							<span translate>Print again</span>
+						</button>
+						@if (canRefund && !receipt.refunded) {
+							<input class="w-input" placeholder="Refund reason" aria-label="Refund reason" [value]="refundReason()" (input)="refundReason.set(inputValue($event))" />
+							<button type="button" class="w-btn w-btn--danger w-full" [disabled]="!refundReason().trim()" (click)="refund(receipt)" translate>Refund</button>
+						}
+						<button type="button" class="w-btn w-full lg:hidden" (click)="selectedId.set(null)" translate>Close</button>
+					</div>
+				</aside>
+			</div>
+		} @else {
+			<p class="w-empty hidden lg:block" translate>Pick a receipt to see it.</p>
+		}
+	</div>
+</app-crm-shell>

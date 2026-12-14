@@ -1,0 +1,80 @@
+<app-crm-shell title="Dashboard">
+	@if (receiptList.error()) {
+		<p class="mb-3 text-sm w-negative" role="alert" [translate]="receiptList.error()">{{ receiptList.error() }}</p>
+	}
+	<dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+		<div class="w-kpi"><dt translate>Revenue today</dt><dd>{{ money(revenue()) }}</dd></div>
+		<div class="w-kpi"><dt translate>Receipts</dt><dd>{{ receipts() }}</dd></div>
+		<div class="w-kpi"><dt translate>Average check</dt><dd>{{ money(average()) }}</dd></div>
+		<div class="w-kpi"><dt translate>Margin after food cost</dt><dd>{{ margin() }}%</dd></div>
+	</dl>
+
+	<div class="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+		<section class="w-card" aria-labelledby="shift-title">
+			<div class="flex items-center justify-between gap-3">
+				<h2 id="shift-title" class="w-title" translate>Shift</h2>
+				@if (shift(); as current) {
+					<span class="w-badge w-badge--accent"><span translate>Open since</span> {{ timeOf(current.openedAt) }}</span>
+				} @else {
+					<span class="w-badge" translate>Closed</span>
+				}
+			</div>
+			@if (shift(); as current) {
+				<p class="mt-2 text-sm"><span translate>Cashier</span>: {{ current.openedByName }} · <span translate>Cash in the till</span>: {{ money(cashInTill()) }}</p>
+			}
+			<div class="mt-5 flex h-32 items-end gap-2" aria-label="Revenue by hour">
+				@for (hour of hours(); track hour.hour) {
+					<div class="flex h-full flex-1 flex-col items-center justify-end gap-1">
+						<div class="min-h-[2px] w-full rounded-t-[6px] bg-[var(--c-primary)]" [style.height.%]="peak() ? (hour.amount / peak()) * 85 : 0" [attr.title]="money(hour.amount)"></div>
+						<span class="text-[11px] text-[var(--c-text-muted)]">{{ hour.hour }}</span>
+					</div>
+				}
+			</div>
+			<a class="w-btn w-btn--sm mt-4" routerLink="/shift" translate>Open shift</a>
+		</section>
+
+		<section class="w-card" aria-labelledby="top-title">
+			<h2 id="top-title" class="w-title" translate>Top sellers</h2>
+			<ul class="mt-3 space-y-3">
+				@for (item of topSellers(); track item.name) {
+					<li class="text-sm">
+						<div class="flex justify-between gap-3"><span>{{ item.name }}</span><span class="font-semibold text-[var(--c-text-strong)]">{{ item.qty }}</span></div>
+						<div class="w-bar mt-1"><span [style.width.%]="item.share"></span></div>
+					</li>
+				} @empty {
+					<li class="w-muted" translate>No sales yet today.</li>
+				}
+			</ul>
+		</section>
+	</div>
+
+	<div class="mt-4 grid gap-4 lg:grid-cols-3">
+		<section class="w-card">
+			<h2 class="w-title" translate>Orders in progress</h2>
+			<p class="mt-2 text-3xl font-semibold text-[var(--c-text-strong)]">{{ orders.items().length }}</p>
+			<a class="w-btn w-btn--sm mt-3" routerLink="/orders" translate>Open orders</a>
+		</section>
+		<section class="w-card">
+			<h2 class="w-title" translate>Low stock</h2>
+			<ul class="mt-2 space-y-1 text-sm">
+				@for (item of lowStock(); track item.id) {
+					<li class="flex justify-between gap-3"><span>{{ item.name }}</span><span class="w-badge w-badge--danger">{{ item.level }} {{ item.unit }}</span></li>
+				} @empty {
+					<li class="w-muted" translate>Everything is in stock.</li>
+				}
+			</ul>
+			<a class="w-btn w-btn--sm mt-3" routerLink="/stock" translate>Open stock</a>
+		</section>
+		<section class="w-card">
+			<h2 class="w-title" translate>Latest receipts</h2>
+			<ul class="mt-2 space-y-1 text-sm">
+				@for (receipt of recent(); track receipt.id) {
+					<li class="flex justify-between gap-3"><span>№ {{ receipt.number }} · {{ timeOf(receipt.createdAt) }}</span><span class="font-semibold text-[var(--c-text-strong)]" [class.line-through]="receipt.refunded">{{ money(receipt.total) }}</span></li>
+				} @empty {
+					<li class="w-muted" translate>No sales yet today.</li>
+				}
+			</ul>
+			<a class="w-btn w-btn--sm mt-3" routerLink="/receipts" translate>All receipts</a>
+		</section>
+	</div>
+</app-crm-shell>

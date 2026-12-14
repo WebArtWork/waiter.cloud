@@ -1,0 +1,222 @@
+<app-crm-shell title="Stock">
+	@if (ingredients.error() || error()) {
+		<p class="mb-3 text-sm w-negative" role="alert" [translate]="ingredients.error() || error()">{{ ingredients.error() || error() }}</p>
+	}
+	<dl class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+		<div class="w-kpi"><dt translate>Stock value</dt><dd>{{ money(value()) }}</dd></div>
+		<div class="w-kpi"><dt translate>Running low</dt><dd>{{ low().length }}</dd></div>
+		<div class="w-kpi col-span-2 lg:col-span-1"><dt translate>Last count</dt><dd>{{ lastCount() || '–' }}</dd></div>
+	</dl>
+
+	<div class="w-tabs mt-4" role="tablist">
+		@for (item of tabs(); track item.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+		}
+	</div>
+
+	@switch (tab()) {
+		@case ('levels') {
+			@if (canEdit) {
+				<button type="button" class="w-btn w-btn--primary w-btn--sm mt-4" (click)="openNew()">
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+					<span translate>Add ingredient</span>
+				</button>
+			}
+			@if (ingredients.loading()) {
+				<p class="w-empty mt-4" translate>Loading stock</p>
+			}
+			<ul class="mt-4 grid gap-3 md:grid-cols-2">
+				@for (item of ingredients.items(); track item.id) {
+					<li class="w-card">
+						<div class="flex justify-between gap-3">
+							<span class="min-w-0 font-semibold text-[var(--c-text-strong)]">{{ item.name }}</span>
+							<span class="whitespace-nowrap">{{ item.level }} {{ item.unit }}</span>
+						</div>
+						<div class="w-bar mt-2" [class.w-bar--low]="item.level < item.minimum"><span [style.width.%]="share(item)"></span></div>
+						<div class="mt-1 flex items-center justify-between gap-2">
+							<p class="w-muted"><span translate>Minimum</span> {{ item.minimum }} {{ item.unit }} · {{ money(item.cost) }}/{{ item.unit }}@if (item.supplier) { · {{ item.supplier }} }</p>
+							@if (canEdit) {
+								<button type="button" class="w-btn w-btn--sm" (click)="openEdit(item)" translate>Edit</button>
+							}
+						</div>
+					</li>
+				} @empty {
+					@if (!ingredients.loading()) {
+						<li class="w-empty" translate>No ingredients yet. Add them, then set recipes in the menu so sales write them off.</li>
+					}
+				}
+			</ul>
+		}
+		@case ('supply') {
+			<div class="mt-4 grid gap-4 lg:grid-cols-2">
+				<form class="w-card space-y-3" (submit)="$event.preventDefault(); addSupply()" novalidate>
+					<h2 class="w-title" translate>New delivery</h2>
+					<div>
+						<label class="w-label" for="sup-item" translate>Ingredient</label>
+						<select id="sup-item" class="w-input" [formField]="moveForm.ingredientId">
+							<option value="" translate>Choose</option>
+							@for (item of ingredients.items(); track item.id) {
+								<option [value]="item.id">{{ item.name }}</option>
+							}
+						</select>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="w-label" for="sup-amount"><span translate>Amount</span>@if (moveIngredient(); as item) {<span>, {{ item.unit }}</span>}</label>
+							<input id="sup-amount" class="w-input" type="number" inputmode="decimal" [formField]="moveForm.amount" />
+						</div>
+						<div>
+							<label class="w-label" for="sup-cost" translate>Paid, ₴</label>
+							<input id="sup-cost" class="w-input" type="number" inputmode="decimal" [formField]="moveForm.cost" />
+						</div>
+					</div>
+					<button type="submit" class="w-btn w-btn--primary w-full" [disabled]="moveForm().invalid()" translate>Add delivery</button>
+					<p class="w-muted" translate>The amount is added to stock, the unit cost is updated and the payment goes to expenses.</p>
+				</form>
+				<section class="w-card">
+					<h2 class="w-title" translate>Latest deliveries</h2>
+					<ul class="mt-2 space-y-1 text-sm">
+						@for (event of supplies.items(); track event.id) {
+							<li class="flex justify-between gap-3"><span class="min-w-0">{{ event.day }} · {{ event.name }}, {{ event.amount }} {{ event.unit }}</span><span class="whitespace-nowrap">{{ money(event.cost ?? 0) }}</span></li>
+						} @empty {
+							<li class="w-muted" translate>No deliveries yet.</li>
+						}
+					</ul>
+				</section>
+			</div>
+		}
+		@case ('writeOff') {
+			<div class="mt-4 grid gap-4 lg:grid-cols-2">
+				<form class="w-card space-y-3" (submit)="$event.preventDefault(); addWriteOff()" novalidate>
+					<h2 class="w-title" translate>Write off</h2>
+					<div>
+						<label class="w-label" for="wo-item" translate>Ingredient</label>
+						<select id="wo-item" class="w-input" [formField]="moveForm.ingredientId">
+							<option value="" translate>Choose</option>
+							@for (item of ingredients.items(); track item.id) {
+								<option [value]="item.id">{{ item.name }}</option>
+							}
+						</select>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="w-label" for="wo-amount"><span translate>Amount</span>@if (moveIngredient(); as item) {<span>, {{ item.unit }}</span>}</label>
+							<input id="wo-amount" class="w-input" type="number" inputmode="decimal" [formField]="moveForm.amount" />
+						</div>
+						<div>
+							<label class="w-label" for="wo-reason" translate>Reason</label>
+							<input id="wo-reason" class="w-input" [formField]="moveForm.reason" />
+						</div>
+					</div>
+					<button type="submit" class="w-btn w-btn--primary w-full" [disabled]="moveForm().invalid() || !move().reason.trim()" translate>Write off</button>
+				</form>
+				<section class="w-card">
+					<h2 class="w-title" translate>Latest write-offs</h2>
+					<ul class="mt-2 space-y-1 text-sm">
+						@for (event of writeOffs.items(); track event.id) {
+							<li class="flex justify-between gap-3"><span class="min-w-0">{{ event.day }} · {{ event.name }}, {{ event.amount }} {{ event.unit }} · {{ event.reason }}</span><span class="whitespace-nowrap">{{ money(event.cost ?? 0) }}</span></li>
+						} @empty {
+							<li class="w-muted" translate>No write-offs yet.</li>
+						}
+					</ul>
+				</section>
+			</div>
+		}
+		@case ('count') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<table class="w-table">
+					<thead>
+						<tr><th translate>Item</th><th class="num" translate>Expected</th><th class="num" translate>Counted</th><th class="num" translate>Difference</th></tr>
+					</thead>
+					<tbody>
+						@for (item of ingredients.items(); track item.id) {
+							<tr>
+								<td>{{ item.name }}</td>
+								<td class="num">{{ item.level }} {{ item.unit }}</td>
+								<td class="num"><input class="w-input w-24 text-right" type="number" inputmode="decimal" [attr.aria-label]="item.name" [value]="counts()[item.id] ?? ''" (input)="setCount(item.id, inputNumber($event))" /></td>
+								<td class="num" [class.w-negative]="(variance(item) ?? 0) < 0">{{ variance(item) ?? '' }}</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+				<div class="mt-3 flex items-center gap-3">
+					<button type="button" class="w-btn w-btn--primary" (click)="saveCount()" translate>Save count</button>
+					@if (saved()) {
+						<span class="w-muted" translate>Saved. Levels updated.</span>
+					}
+				</div>
+			</section>
+		}
+		@case ('order') {
+			<div class="mt-4 grid gap-3 md:grid-cols-2">
+				@for (order of orders(); track order.supplier) {
+					<section class="w-card">
+						<h2 class="w-title" [translate]="order.supplier">{{ order.supplier }}</h2>
+						<ul class="mt-2 space-y-1 text-sm">
+							@for (line of order.lines; track line.name) {
+								<li class="flex justify-between gap-3"><span>{{ line.name }}, {{ line.amount }} {{ line.unit }}</span><span>{{ money(line.cost) }}</span></li>
+							}
+						</ul>
+						<p class="mt-2 font-semibold text-[var(--c-text-strong)]"><span translate>Total</span>: {{ money(order.total) }}</p>
+					</section>
+				} @empty {
+					<p class="w-empty" translate>Nothing to order: every item is above its minimum.</p>
+				}
+			</div>
+			<p class="mt-3 w-muted" translate>Sending orders to Telegram needs the Waiter Cloud server. Coming next.</p>
+		}
+		@default {}
+	}
+
+	@if (sheetOpen()) {
+		<div class="w-sheet-backdrop" (click)="sheetOpen.set(false)">
+			<form class="w-sheet space-y-3" role="dialog" aria-modal="true" aria-label="Ingredient" (click)="$event.stopPropagation()" (submit)="$event.preventDefault(); saveIngredient()" novalidate>
+				<p class="w-title">
+					@if (editingId()) {
+						<span translate>Edit ingredient</span>
+					} @else {
+						<span translate>New ingredient</span>
+					}
+				</p>
+				<div>
+					<label class="w-label" for="in-name" translate>Name</label>
+					<input id="in-name" class="w-input" [formField]="ingredientForm.name" />
+				</div>
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="w-label" for="in-unit" translate>Unit</label>
+						<select id="in-unit" class="w-input" [formField]="ingredientForm.unit">
+							@for (unit of units; track unit) {
+								<option [value]="unit">{{ unit }}</option>
+							}
+						</select>
+					</div>
+					@if (!editingId()) {
+						<div>
+							<label class="w-label" for="in-level" translate>In stock now</label>
+							<input id="in-level" class="w-input" type="number" inputmode="decimal" [formField]="ingredientForm.level" />
+						</div>
+					}
+					<div>
+						<label class="w-label" for="in-min" translate>Minimum</label>
+						<input id="in-min" class="w-input" type="number" inputmode="decimal" [formField]="ingredientForm.minimum" />
+					</div>
+					<div>
+						<label class="w-label" for="in-cost" translate>Cost per unit, ₴</label>
+						<input id="in-cost" class="w-input" type="number" inputmode="decimal" step="0.0001" [formField]="ingredientForm.cost" />
+					</div>
+				</div>
+				<div>
+					<label class="w-label" for="in-supplier" translate>Supplier</label>
+					<input id="in-supplier" class="w-input" [formField]="ingredientForm.supplier" />
+				</div>
+				<div class="flex gap-2">
+					<button type="submit" class="w-btn w-btn--primary flex-1" [disabled]="ingredientForm().invalid()" translate>Save</button>
+					@if (editingId()) {
+						<button type="button" class="w-btn w-btn--danger" (click)="removeIngredient()" translate>Delete</button>
+					}
+				</div>
+			</form>
+		</div>
+	}
+</app-crm-shell>

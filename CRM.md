@@ -4,7 +4,8 @@ This file is the single source of truth for the Waiter Cloud CRM: which pages ex
 contains, which roles see what, and which pages are live (connected to Firestore) or demo only.
 Feature IDs (F-01, P-01, L-01 and so on) refer to [docs/roadmap.md](docs/roadmap.md).
 
-Status: Milestone 1 first pass (14 December 2026). See `docs/implementation-log.md` for what is built.
+Status: Milestone 1, every CRM page live (15 December 2026); PRRO, Monobank and Telegram wait on
+it.webart.work. See `docs/implementation-log.md` for what is built.
 
 ## Rules for humans and AI agents
 
@@ -26,8 +27,10 @@ Status: Milestone 1 first pass (14 December 2026). See `docs/implementation-log.
   The route loads the live component only for a live session (`isLiveSession()`: a business chosen
   after Google sign in, kept in `localStorage` as `waiter_live`), otherwise the demo. A page is live
   only after its path is added to `LIVE_PAGES` in `src/app/shared/role.ts`; until then a real account
-  is redirected to the first live page with `?soon=<page>`. Live pages today: `menu`, `staff`,
-  `settings`, plus `profile`, `login` and `onboarding`, which work in both modes.
+  is redirected to the first live page with `?soon=<page>`. Live pages today: every CRM page
+  (`dashboard`, `pos`, `orders`, `shift`, `receipts`, `menu`, `stock`, `staff`, `finance`,
+  `reports`, `guests`, `channels`, `settings`), plus `profile`, `login` and `onboarding`, which
+  work in both modes. A live session opens on the role's home page.
 - Plan in the demo. `/demo` also picks a plan (`waiter_demo_plan`). A page outside the plan
   redirects to the role's home with `?locked=<page>`. Live businesses have no plan limits yet.
 - Demo entry. `/demo` lets a visitor pick a role (owner, manager, cashier, kitchen, accountant)
@@ -81,18 +84,18 @@ sees the page backed by Firestore. Every page has a demo version.
 | `/login`      | Sign in              | Google sign in, link to demo                                                                                                                                   | F-01                                | public    | yes  |
 | `/demo`       | Demo                 | Pick a role and enter the seeded coffee shop                                                                                                                   | B-05                                | public    | n/a  |
 | `/onboarding` | Setup wizard         | Business and legal profile, first location, menu import, printer, PRRO, first sale                                                                             | F-02, F-03, B-02, B-03              | O         | yes: creates the business, owner, subdomain and first location |
-| `/dashboard`  | Dashboard            | Today: revenue, receipts, average check, top sellers, shift status, low stock, open orders                                                                     | R-01                                | O M       | no   |
-| `/pos`        | Till                 | Menu grid, modifiers, cart, discounts, guest and loyalty lookup, promo code, payment (cash with change, card, split), receipt                                   | P-01, P-02, P-03, P-07, C-02..C-05  | O M C     | no   |
-| `/orders`     | Orders (KDS)         | Queue of counter, QR and pickup orders by status: new, preparing, ready, done; timers; ticket printing                                                          | P-08, G-03, G-05                    | O M C K   | no   |
-| `/shift`      | Shift and cash       | Open and close the shift, opening float, cash in and out, cash count, X-report, Z-report                                                                       | P-09, L-02                          | O M C     | no   |
-| `/receipts`   | Receipts             | All fiscal receipts with search, reprint, send by SMS or email, refunds and voids with reasons                                                                 | P-04, P-05, P-06, L-01, L-04, L-05  | O M C A   | no   |
-| `/menu`       | Menu                 | Categories, items, photos, variants, modifiers, prices, tax settings, stop list, recipe (tech card) per item                                                   | M-01..M-05                          | O M (C: stop list only) | yes: categories, items, prices, stop list |
-| `/stock`      | Stock                | Tabs: ingredients and levels, supplies from suppliers, write-offs, stocktaking, low stock, food cost and margin                                                | I-01..I-07                          | O M (C: counts only) | no |
+| `/dashboard`  | Dashboard            | Today: revenue, receipts, average check, top sellers, shift status, low stock, open orders                                                                     | R-01                                | O M       | yes: today from receipts, open shift, open orders, low stock |
+| `/pos`        | Till                 | Menu grid, modifiers, cart, discounts, guest and loyalty lookup, promo code, payment (cash with change, card, split), receipt                                   | P-01, P-02, P-03, P-07, C-02..C-05  | O M C     | yes: orders, receipts, stock write-off, loyalty, promo codes; needs an open shift |
+| `/orders`     | Orders (KDS)         | Queue of counter, QR and pickup orders by status: new, preparing, ready, done; timers; ticket printing                                                          | P-08, G-03, G-05                    | O M C K   | yes: live board, guest orders paid at the till |
+| `/shift`      | Shift and cash       | Open and close the shift, opening float, cash in and out, cash count, X-report, Z-report                                                                       | P-09, L-02                          | O M C     | yes: open, cash in and out, close with count, X and Z report (not fiscal) |
+| `/receipts`   | Receipts             | All fiscal receipts with search, reprint, send by SMS or email, refunds and voids with reasons                                                                 | P-04, P-05, P-06, L-01, L-04, L-05  | O M C A   | yes: by day, reprint, refund with reason (O M) |
+| `/menu`       | Menu                 | Categories, items, photos, variants, modifiers, prices, tax settings, stop list, recipe (tech card) per item                                                   | M-01..M-05                          | O M (C: stop list only) | yes: categories, items, prices, stop list, recipes |
+| `/stock`      | Stock                | Tabs: ingredients and levels, supplies from suppliers, write-offs, stocktaking, low stock, food cost and margin                                                | I-01..I-07                          | O M (C: counts only) | yes: ingredients, deliveries, write-offs, counts, supplier orders |
 | `/staff`      | Staff                | Team and roles, invitations, schedule, time clock, payroll, tips split                                                                                         | F-04, S-01, S-02, S-03              | O M (C: own shifts) | yes: team, roles, invites |
-| `/finance`    | Money                | Expenses, money accounts (cash, bank, terminal) and balances, monthly profit and loss                                                                          | R-03, R-04                          | O M A     | no   |
-| `/reports`    | Reports              | Sales by period, hour, item, category, employee, payment, channel; legal tab: FOP income ledger, single tax totals, cash book, accountant export; Excel and PDF | R-02, R-05, R-06, L-06..L-09        | O M A     | no   |
-| `/guests`     | Guests and loyalty   | Guest base, visits and spend, stamp card, cashback, promo codes, gift cards                                                                                    | C-01..C-05                          | O M       | no   |
-| `/channels`   | Guest channels       | QR menu and table QR codes, website and domain, online ordering and pickup, online payments, reviews                                                           | G-01..G-06                          | O M       | no   |
+| `/finance`    | Money                | Expenses, money accounts (cash, bank, terminal) and balances, monthly profit and loss                                                                          | R-03, R-04                          | O M A     | yes: expenses, accounts, P&L from receipts |
+| `/reports`    | Reports              | Sales by period, hour, item, category, employee, payment, channel; legal tab: FOP income ledger, single tax totals, cash book, accountant export; Excel and PDF | R-02, R-05, R-06, L-06..L-09        | O M A     | yes: sales, items, income ledger, CSV |
+| `/guests`     | Guests and loyalty   | Guest base, visits and spend, stamp card, cashback, promo codes, gift cards                                                                                    | C-01..C-05                          | O M       | yes: guest base, promo codes, reviews (no gift cards yet) |
+| `/channels`   | Guest channels       | QR menu and table QR codes, website and domain, online ordering and pickup, online payments, reviews                                                           | G-01..G-06                          | O M       | yes: QR menu, table and pickup ordering, tables (payment and Telegram wait on the API) |
 | `/settings`   | Settings             | Business and legal profile, locations, taxes, PRRO and KEP keys, card terminal, printers, receipt layout, plan and billing, legal texts, audit log              | F-02, F-03, F-05, L-03, L-10, P-03, P-04, B-01, B-04 | O (M: printers, receipt layout) | yes: name, legal details |
 | `/profile`    | Profile              | Own name, PIN for the till, businesses I belong to, sign out                                                                                                   | F-01, F-04                          | everyone  | yes  |
 
@@ -107,8 +110,11 @@ sees the page backed by Firestore. Every page has a demo version.
 GitHub Pages only serves static files, so guest pages take query parameters instead of path
 segments: `s=<subdomain>` or `b=<businessId>` picks the business, `t=<table>` the table. On
 `<subdomain>.waiter.cloud` the app opens `/m?s=<subdomain>` by itself. Without a business the page
-shows the demo coffee shop. A live business shows its real menu; ordering and paying stay demo only
-until orders open in the rules.
+shows the demo coffee shop. A live business shows its real menu. Guests can send orders on the
+channels the business switched on in `/channels` (table, pickup); the order arrives unpaid on the
+order board and the guest pays at the counter (the till opens it with `/pos?order=<id>`). Online
+payment waits on Monobank through it.webart.work. `/m/review?s=<subdomain>` saves the review to
+the business.
 
 Guests use anonymous Firebase auth, so an order belongs to them without sign up; a guest who later
 signs in with Google keeps the same account.
@@ -124,25 +130,53 @@ subdomains/{subdomain}                          businessId, name; public, claime
 businesses/{businessId}/locations/{id}          address, hours, tables; public
 businesses/{businessId}/menuCategories/{id}     public
 businesses/{businessId}/menuItems/{id}          variants, modifiers, tax, recipe; public
-businesses/{businessId}/ingredients/{id}        unit, cost, level, minimum
-businesses/{businessId}/supplies/{id}           supplier, lines, total
-businesses/{businessId}/writeOffs/{id}
-businesses/{businessId}/stocktakes/{id}
-businesses/{businessId}/orders/{id}             channel, lines, status, guest, table
-businesses/{businessId}/shifts/{id}             cashier, float, cash moves, totals
-businesses/{businessId}/receipts/{id}           written by the API only (fiscal)
-businesses/{businessId}/guests/{id}             loyalty balance, stamps, visits
-businesses/{businessId}/promoCodes/{id}
-businesses/{businessId}/giftCards/{id}
-businesses/{businessId}/expenses/{id}
-businesses/{businessId}/accounts/{id}
+businesses/{businessId}/public/site             name, subdomain, tables, channels {menu, table, pickup}; public
+businesses/{businessId}/counters/{day}          { next }: order number of the day, +1 per order
+businesses/{businessId}/ingredients/{id}        name, unit, level, minimum, cost per unit, supplier
+businesses/{businessId}/supplies/{id}           delivery: ingredient, amount, cost (also an expense)
+businesses/{businessId}/writeOffs/{id}          ingredient, amount, cost, reason
+businesses/{businessId}/stocktakes/{id}         lines: expected and counted per ingredient
+businesses/{businessId}/orders/{id}             number, channel, table, pickupIn, guestName, status,
+                                                lines, total, paid, receiptId, source, createdBy, day
+businesses/{businessId}/shifts/{id}             status, float, moves[], counted, expected, totals
+businesses/{businessId}/receipts/{id}           number, orderId, shiftId, method, cash, card, lines,
+                                                discount, total, cost, guestId, promo, refund,
+                                                fiscal (null until PRRO; API only)
+businesses/{businessId}/guests/{id}             name, phone, visits, spent, stamps, points
+businesses/{businessId}/promoCodes/{CODE}       percent or amount, until, limit, used, active
+businesses/{businessId}/reviews/{id}            rating, text; written by guests
+businesses/{businessId}/giftCards/{id}          not built yet
+businesses/{businessId}/expenses/{id}           day, category, note, amount
+businesses/{businessId}/accounts/{id}           name, kind, balance (entered by hand)
 businesses/{businessId}/schedule/{id}
 businesses/{businessId}/timeClock/{id}
 businesses/{businessId}/audit/{id}              append only
 ```
 
-`firestore.rules` currently opens `users`, `businesses`, `members`, `invites`, `subdomains`,
-`locations`, `menuCategories` and `menuItems`; everything else stays closed until its page goes live.
+`firestore.rules` opens every collection above with role checks (see the comments in the file):
+
+- Till and money flow. Owner, manager and cashier write orders, receipts and shifts. A sale is one
+  batch: order, receipt, ingredient levels (`increment` by recipe), guest loyalty and promo code use.
+  Batches are not awaited, so the till works offline on the persistent cache. Receipts are created
+  with `refunded: false` and `fiscal: null`; only owners and managers refund, and only the refund
+  fields change. A closed shift cannot change.
+- Bar screen. `kitchen` reads orders and changes only `status`.
+- Guests. Anyone signed in (anonymous included) may create an order with a fixed set of fields,
+  unpaid and new, only on a channel switched on in `public/site`, and may read only their own order.
+  Prices are not checked against the menu in the rules: a guest order is unpaid until staff take the
+  payment at the till, which shows the total. Guests also bump the day counter by exactly one and
+  create reviews.
+- Stock. Owners and managers edit ingredients, deliveries and write-offs; cashiers may change only
+  `level` and `countedAt` (sales and counts).
+- Money. Owner, manager and accountant read expenses and accounts; owners and managers write.
+- Accountant reads receipts and shifts, never writes.
+
+Reports and P&L read receipts by `day` range, so no composite index is needed. P&L: revenue and food
+cost from receipts (refunded ones left out), payroll from `Salaries` expenses, other expenses are all
+categories except `Salaries` and `Supplies` (stock bought becomes food cost when it is sold).
+Order numbers come from a transaction on `counters/{day}`; offline the till uses a clock-based number
+in the 900s.
+
 A person finds their businesses with a collection group query on `members` by `uid`, and their
 invites on `invites` by email (single field indexes in `firestore.indexes.json`). Owners invite
 any role except owner; managers invite and manage cashiers and the bar screen. Deploy rules and
@@ -177,23 +211,61 @@ indexes with `npm run rules`.
    it. A business site is a subdomain: the app reads the host name, looks up `subdomains/{name}` in
    Firestore (unique, public, written in the same batch as the business) and shows its QR menu.
 
-## Server work for it.webart.work (later)
+## Server API for it.webart.work (proposal, not agreed)
 
-| Need                                        | Why Firebase alone is not enough                     | Roadmap IDs      |
-| ------------------------------------------- | ---------------------------------------------------- | ---------------- |
-| PRRO fiscal registration and KEP signing    | Private keys and tax server calls must stay server-side | L-01..L-05    |
-| Automatic Z-report before the legal deadline | Scheduled job                                        | L-02             |
-| Owner daily summary and low stock alerts    | Scheduled job, Telegram sending                      | R-05, I-06       |
-| Online payment per business                 | Monobank token per business, webhook writes order status | G-04         |
-| Digital receipts by SMS or email            | Provider secrets                                     | P-05             |
-| Subscription billing for Waiter Cloud       | Recurring charges (the API already has platform subscriptions) | B-01   |
+Nothing below is built on the server, and the app does not call it: `INTEGRATIONS` in
+`src/app/feature/integrations/integrations.ts` keeps every flag off, and `IntegrationsService` has
+the client calls ready. Every item needs the user's agreement before work starts on
+it.webart.work.
+
+Shared for every call: `POST`, JSON body, header `Authorization: Bearer <Firebase ID token>`. The
+server verifies the token (Google public keys or Firebase Admin), reads
+`businesses/{businessId}/members/{uid}` for the role, and answers `401` or `403` otherwise. Writing
+`fiscal` on receipts and `paid` on orders from the server needs Firebase Admin with a service
+account (decision 1 said "maybe later"; these features are the "later").
+
+| Endpoint | Body | Answer | Who may call | What the server does |
+| --- | --- | --- | --- | --- |
+| `/api/waiter/fiscal/shift` | `{ businessId, shiftId, action: 'open' \| 'close' }` | `{ status: 'done' \| 'error', zReportUrl?, error? }` | owner, manager, cashier | Opens the PRRO shift, or closes it with a Z report; writes `fiscal` on the shift |
+| `/api/waiter/fiscal/receipt` | `{ businessId, receiptId }` | `{ status, fiscalNumber?, url?, error? }` | owner, manager, cashier | Reads the receipt, signs with the business KEP, registers it with the tax service, writes `receipts/{id}.fiscal` |
+| `/api/waiter/fiscal/refund` | `{ businessId, receiptId }` | same as above | owner, manager | Fiscal refund receipt for a refunded sale |
+| `/api/waiter/fiscal/keys` | multipart: KEP file, password, PRRO number | `{ ok }` | owner | Stores the key encrypted on the server; the browser never keeps it |
+| `/api/waiter/pay/create` | `{ businessId, orderId, returnUrl }` | `{ invoiceId, checkoutUrl }` | the guest who created the order | Reads the order total from Firestore (never trusts the browser amount), creates a Monobank invoice with the business's own token, `metadata: { businessId, orderId }` |
+| `/api/waiter/pay/status` | `{ businessId, orderId }` | `{ status: 'created' \| 'processing' \| 'success' \| 'failure' \| 'expired' }` | guest or staff | Refreshes the invoice; on success sets `orders/{id}.paid = true` and `payment` |
+| `/api/pay/webhook/monobank` (exists) | Monobank | | Monobank | Same as status, pushed by Monobank; needs per-business keys for the signature check |
+| `/api/waiter/alerts/order` | `{ businessId, orderId }` | `{ sent }` | the guest who created the order | Sends "New order № N, table 4, 3 items, 245 ₴" to the business's Telegram chat |
+| scheduled | | | server | Owner's daily summary and low stock list at closing; Z report reminder before the legal deadline |
+
+Open points for the user:
+
+1. PRRO: our own PRRO through the tax service API, or a third-party PRRO provider? This changes
+   the fiscal payloads.
+2. Monobank per business: each business pastes its own Monobank acquiring token in Settings (stored
+   only on the server), or payments go through the platform merchant first?
+3. Telegram: one bot for Waiter Cloud, and each business links its chat by a code, or the existing
+   `/api/telegram/contact` with a company slug per business?
+4. Firebase Admin service account on it.webart.work: needed for every write above.
+
+Other server work for later:
+
+| Need | Why Firebase alone is not enough | Roadmap IDs |
+| --- | --- | --- |
+| Digital receipts by SMS or email | Provider secrets | P-05 |
+| Subscription billing for Waiter Cloud | Recurring charges (the API already has platform subscriptions) | B-01 |
 
 ## Open questions
 
 - Plan prices on the pricing and demo pages are placeholders.
 - Demo seed data is in English (a fictional coffee shop, "Bean There"); a real business's own data
   is never translated.
-- Paying a business directly needs its own Monobank token; until then online payment is demo only.
+- Paying a business directly needs its own Monobank token; until then online payment is demo only
+  and guest orders are paid at the counter.
+- Loyalty rules are fixed in code for now (`sales.model.ts`): every visit is a stamp, the 6th visit
+  gets the cheapest item free, 3% back as points, 1 point = 1 ₴. Not configurable per business yet.
+- The live till has no sizes or add-ons yet: live menu items have one price. Gift cards are not
+  built. Refunds do not return ingredients to stock.
+- The income ledger leaves refunded receipts out on their sale day, not on the refund day.
+- Money accounts are balances entered by hand; they do not move with sales yet.
 - Table QR codes are drawn as icons with links; real QR images need a small library (for example
   `qrcode`) or the API. Not added yet.
 - New businesses are created on the `pro` plan, and owners can write their own `plan` field. Plans

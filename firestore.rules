@@ -10,9 +10,18 @@ rules_version = '2';
 // subdomains/{subdomain}                   public claim: subdomain -> businessId and name
 // businesses/{businessId}/locations/{id}   points of sale; public so the QR menu can show them
 // businesses/{businessId}/menuCategories/{id}, menuItems/{id}   public menu, edited by managers
+// businesses/{businessId}/public/site      public guest site settings: open channels, tables
+// businesses/{businessId}/counters/{day}   order number of the day, +1 per order
+// businesses/{businessId}/orders/{id}      till and guest orders; guests create limited fields
+// businesses/{businessId}/receipts/{id}    written by the till; refunds by managers only
+// businesses/{businessId}/shifts/{id}      cash shift, immutable once closed
+// businesses/{businessId}/ingredients, supplies, writeOffs, stocktakes   stock
+// businesses/{businessId}/guests, promoCodes, reviews                    guests and loyalty
+// businesses/{businessId}/expenses, accounts                              money
 //
-// Fiscal data (receipts, fiscal shifts, Z-reports) is written only by the API with the Admin SDK,
-// which bypasses these rules, so the browser can read it but never forge it.
+// Receipts are not fiscal yet (CRM.md → Decisions, 2). The `fiscal` block of a receipt will be
+// written only by it.webart.work with the Admin SDK, which bypasses these rules; the browser must
+// create receipts with `fiscal: null` and can never change it.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -63,6 +72,67 @@ service cloud.firestore {
         && !exists(businessPath(businessId))
         && getAfter(businessPath(businessId)).data.ownerUid == request.auth.uid
         && getAfter(memberPath(businessId)).data.role == 'owner';
+    }
+
+    // Takes payments: till, shift, guests at the till.
+    function isStaff(businessId) {
+      return hasRole(businessId, ['owner', 'manager', 'cashier']);
+    }
+
+    // Sees the order board, including the bar screen.
+    function isFloor(businessId) {
+      return hasRole(businessId, ['owner', 'manager', 'cashier', 'kitchen']);
+    }
+
+    // Reads receipts and shifts for reports.
+    function seesSales(businessId) {
+      return hasRole(businessId, ['owner', 'manager', 'cashier', 'accountant']);
+    }
+
+    // Money pages: owner, manager and accountant.
+    function seesMoney(businessId) {
+      return hasRole(businessId, ['owner', 'manager', 'accountant']);
+    }
+
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function sitePath(businessId) {
+      return /databases/$(database)/documents/businesses/$(businessId)/public/site;
+    }
+
+    // A guest channel (table or pickup) is switched on in the guest channels page.
+    function channelOpen(businessId, channel) {
+      return exists(sitePath(businessId))
+        && get(sitePath(businessId)).data.channels.get(channel, false) == true;
+    }
+
+    function guestCanOrder(businessId) {
+      return signedIn()
+        && (channelOpen(businessId, 'table') || channelOpen(businessId, 'pickup'));
+    }
+
+    // A QR menu order: anonymous or signed in, unpaid, new, only these fields.
+    function isGuestOrder(businessId) {
+      let order = request.resource.data;
+      return signedIn()
+        && order.keys().hasOnly(['number', 'channel', 'table', 'pickupIn', 'guestName', 'status',
+          'lines', 'total', 'paid', 'source', 'createdBy', 'createdAt', 'day'])
+        && order.source == 'guest'
+        && order.status == 'new'
+        && order.paid == false
+        && order.createdBy == request.auth.uid
+        && order.channel in ['table', 'pickup']
+        && channelOpen(businessId, order.channel)
+        && order.number is int
+        && order.lines is list && order.lines.size() > 0 && order.lines.size() <= 30
+        && order.total is number && order.total >= 0 && order.total < 100000
+        && order.get('guestName', '') is string && order.get('guestName', '').size() <= 60
+        && order.get('table', '') is string && order.get('table', '').size() <= 10
+        && order.get('pickupIn', 0) is int
+        && order.createdAt is int
+        && order.day is string && order.day.size() == 10;
     }
 
     // Roles a manager may hand out; owners hand out every role except owner.
@@ -139,6 +209,134 @@ service cloud.firestore {
 
       match /menuItems/{itemId} {
         allow read: if true;
+        allow write: if isManager(businessId);
+      }
+
+      // Guest site settings, public so the QR menu knows which channels take orders.
+      match /public/{docId} {
+        allow read: if true;
+        allow write: if docId == 'site' && isManager(businessId);
+      }
+
+      // Order number of the day: created at 1, then only +1.
+      match /counters/{day} {
+        allow read: if isStaff(businessId) || guestCanOrder(businessId);
+        allow create: if (isStaff(businessId) || guestCanOrder(businessId))
+          && request.resource.data.keys().hasOnly(['next'])
+          && request.resource.data.next == 1;
+        allow update: if (isStaff(businessId) || guestCanOrder(businessId))
+          && request.resource.data.keys().hasOnly(['next'])
+          && request.resource.data.next == resource.data.next + 1;
+        allow delete: if false;
+      }
+
+      match /orders/{orderId} {
+        allow read: if isFloor(businessId)
+          || (signedIn() && resource.data.createdBy == request.auth.uid);
+        allow create: if isStaff(businessId)
+          && request.resource.data.source == 'staff'
+          && request.resource.data.createdBy == request.auth.uid;
+        allow create: if isGuestOrder(businessId);
+        // Staff take payment and move orders; who created an order never changes.
+        allow update: if isStaff(businessId)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.source == resource.data.source;
+        // The bar screen only moves orders along the board.
+        allow update: if isFloor(businessId) && changedOnly(['status', 'statusAt']);
+        allow delete: if isManager(businessId);
+      }
+
+      match /receipts/{receiptId} {
+        allow read: if seesSales(businessId);
+        allow create: if isStaff(businessId)
+          && request.resource.data.cashier == request.auth.uid
+          && request.resource.data.refunded == false
+          && request.resource.data.fiscal == null
+          && request.resource.data.total is number;
+        // Refund with a reason; nothing else on a receipt changes in the browser.
+        allow update: if isManager(businessId)
+          && changedOnly(['refunded', 'refund'])
+          && resource.data.refunded == false
+          && request.resource.data.refunded == true
+          && request.resource.data.refund.by == request.auth.uid
+          && request.resource.data.refund.reason is string
+          && request.resource.data.refund.reason.size() > 0;
+        allow delete: if false;
+      }
+
+      match /shifts/{shiftId} {
+        allow read: if seesSales(businessId);
+        allow create: if isStaff(businessId)
+          && request.resource.data.status == 'open'
+          && request.resource.data.openedBy == request.auth.uid;
+        // Cash moves and closing; a closed shift is final.
+        allow update: if isStaff(businessId)
+          && resource.data.status == 'open'
+          && request.resource.data.openedAt == resource.data.openedAt
+          && request.resource.data.openedBy == resource.data.openedBy
+          && request.resource.data.float == resource.data.float;
+        allow delete: if false;
+      }
+
+      // Stock: managers edit; the till writes off levels by recipe and cashiers count.
+      match /ingredients/{ingredientId} {
+        allow read: if isStaff(businessId);
+        allow create, delete: if isManager(businessId);
+        allow update: if isManager(businessId)
+          || (isStaff(businessId) && changedOnly(['level', 'countedAt']));
+      }
+
+      match /supplies/{supplyId} {
+        allow read: if isStaff(businessId);
+        allow create, delete: if isManager(businessId);
+      }
+
+      match /writeOffs/{writeOffId} {
+        allow read: if isStaff(businessId);
+        allow create, delete: if isManager(businessId);
+      }
+
+      match /stocktakes/{stocktakeId} {
+        allow read: if isStaff(businessId);
+        allow create: if isStaff(businessId);
+        allow delete: if isManager(businessId);
+      }
+
+      // Guests and loyalty: the till finds and updates guests; managers run promo codes.
+      match /guests/{guestId} {
+        allow read, create, update: if isStaff(businessId);
+        allow delete: if isManager(businessId);
+      }
+
+      match /promoCodes/{promoId} {
+        allow read: if isStaff(businessId);
+        allow create, delete: if isManager(businessId);
+        allow update: if isManager(businessId)
+          || (isStaff(businessId) && changedOnly(['used'])
+            && request.resource.data.used == resource.data.used + 1);
+      }
+
+      // Reviews from the guest review page; anonymous guests write, managers read.
+      match /reviews/{reviewId} {
+        allow read: if isManager(businessId);
+        allow create: if signedIn()
+          && exists(sitePath(businessId))
+          && request.resource.data.keys().hasOnly(['rating', 'text', 'createdAt', 'createdBy'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && request.resource.data.text is string && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt is int;
+        allow delete: if isManager(businessId);
+      }
+
+      match /expenses/{expenseId} {
+        allow read: if seesMoney(businessId);
+        allow write: if isManager(businessId);
+      }
+
+      match /accounts/{accountId} {
+        allow read: if seesMoney(businessId);
         allow write: if isManager(businessId);
       }
     }

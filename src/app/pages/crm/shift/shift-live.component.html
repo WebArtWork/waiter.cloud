@@ -1,0 +1,140 @@
+<app-crm-shell title="Shift">
+	@if (openShifts.error()) {
+		<p class="no-print mb-3 text-sm w-negative" role="alert" [translate]="openShifts.error()">{{ openShifts.error() }}</p>
+	}
+
+	@if (openShifts.loading()) {
+		<p class="w-empty no-print" translate>Loading the shift</p>
+	} @else if (shift(); as current) {
+		<section class="w-card no-print">
+			<p class="w-title" translate>Shift is open</p>
+			<p class="w-muted"><span translate>Opened at</span> {{ timeOf(current.openedAt) }} · {{ current.openedByName }}</p>
+			@if (totals(); as sums) {
+				<dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+					<div class="w-kpi"><dt translate>Cash sales</dt><dd>{{ money(sums.cash) }}</dd></div>
+					<div class="w-kpi"><dt translate>Card and online</dt><dd>{{ money(sums.card) }}</dd></div>
+					<div class="w-kpi"><dt translate>Refunds</dt><dd>{{ money(sums.refunds) }}</dd></div>
+					<div class="w-kpi"><dt translate>Discounts</dt><dd>{{ money(sums.discounts) }}</dd></div>
+				</dl>
+			}
+		</section>
+
+		<div class="no-print mt-4 grid gap-4 lg:grid-cols-2">
+			<section class="w-card">
+				<h2 class="w-title" translate>Cash in and out</h2>
+				<ul class="mt-3 space-y-1 text-sm">
+					<li class="flex justify-between gap-3">
+						<span>{{ timeOf(current.openedAt) }} · <span translate>Opening float</span></span>
+						<span class="font-semibold">{{ money(current.float) }}</span>
+					</li>
+					@for (move of current.moves; track $index) {
+						<li class="flex justify-between gap-3">
+							<span class="min-w-0">{{ timeOf(move.at) }} · {{ move.note }}</span>
+							<span class="font-semibold" [class.w-negative]="move.amount < 0">{{ money(move.amount) }}</span>
+						</li>
+					}
+				</ul>
+				<div class="mt-4 grid grid-cols-2 gap-2">
+					<input class="w-input" type="number" inputmode="decimal" placeholder="Amount" aria-label="Amount" [value]="moveAmount() ?? ''" (input)="moveAmount.set(inputNumber($event))" />
+					<input class="w-input" placeholder="Reason" aria-label="Reason" [value]="moveNote()" (input)="moveNote.set(inputValue($event))" />
+					<button type="button" class="w-btn" (click)="addMove(1)" translate>Cash in</button>
+					<button type="button" class="w-btn" (click)="addMove(-1)" translate>Cash out</button>
+				</div>
+			</section>
+
+			<section class="w-card">
+				<h2 class="w-title" translate>Close the shift</h2>
+				<p class="mt-2 text-sm"><span translate>Expected cash in the till</span>: <strong>{{ money(expected()) }}</strong></p>
+				<label class="w-label mt-3" for="shift-count" translate>Counted cash</label>
+				<input id="shift-count" class="w-input" type="number" inputmode="decimal" [value]="counted() ?? ''" (input)="counted.set(inputNumber($event))" />
+				@if (difference() !== null) {
+					<p class="mt-2 text-sm font-semibold" [class.w-negative]="difference() !== 0">
+						<span translate>Difference</span>: {{ money(difference() ?? 0) }}
+					</p>
+				}
+				<div class="mt-3 flex flex-wrap gap-2">
+					<button type="button" class="w-btn" (click)="printX()" translate>Print X report</button>
+					<button type="button" class="w-btn w-btn--primary" [disabled]="counted() === null" (click)="close()" translate>Close shift</button>
+				</div>
+			</section>
+		</div>
+	} @else {
+		<section class="w-card no-print">
+			<p class="w-title" translate>Shift is closed</p>
+			<label class="w-label mt-3" for="shift-float" translate>Opening float</label>
+			<div class="flex gap-2">
+				<input id="shift-float" class="w-input" type="number" inputmode="decimal" [value]="float() ?? ''" (input)="float.set(inputNumber($event))" />
+				<button type="button" class="w-btn w-btn--primary whitespace-nowrap" [disabled]="float() === null" (click)="openShift()" translate>Open a new shift</button>
+			</div>
+		</section>
+	}
+
+	@if (report(); as shown) {
+		<section class="w-card mt-4">
+			<div class="w-print-area">
+				<article class="mx-auto max-w-xs bg-white p-4 font-mono text-[12px] leading-5 text-black" aria-label="Shift report">
+					<p class="text-center font-bold">{{ business.profile().name }}</p>
+					<p class="text-center">{{ business.profile().legalName }} · {{ business.profile().taxId }}</p>
+					<p class="mt-1 text-center font-bold">
+						@if (shown.status === 'closed') {
+							<span translate>Z report</span>
+						} @else {
+							<span translate>X report</span>
+						}
+					</p>
+					<hr class="my-2 border-dashed border-black" />
+					@if (reportTotals(shown); as sums) {
+						<div class="flex justify-between"><span translate>Receipts</span><span>{{ sums.receipts }}</span></div>
+						<div class="flex justify-between"><span translate>Cash sales</span><span>{{ money(sums.cash) }}</span></div>
+						<div class="flex justify-between"><span translate>Card and online</span><span>{{ money(sums.card) }}</span></div>
+						<div class="flex justify-between"><span translate>Refunds</span><span>{{ money(sums.refunds) }}</span></div>
+						<div class="flex justify-between"><span translate>Discounts</span><span>{{ money(sums.discounts) }}</span></div>
+					}
+					<div class="flex justify-between"><span translate>Opening float</span><span>{{ money(shown.float) }}</span></div>
+					@if (shown.status === 'closed') {
+						<div class="flex justify-between"><span translate>Expected cash in the till</span><span>{{ money(shown.expected ?? 0) }}</span></div>
+						<div class="flex justify-between"><span translate>Counted cash</span><span>{{ money(shown.counted ?? 0) }}</span></div>
+					}
+					<hr class="my-2 border-dashed border-black" />
+					<p>
+						{{ shown.day }} {{ timeOf(shown.openedAt) }}
+						@if (shown.closedAt) {
+							<span>– {{ timeOf(shown.closedAt) }}</span>
+						}
+					</p>
+					<p><span translate>Cashier</span>: {{ shown.openedByName }}</p>
+					<p class="mt-2 text-center font-bold" translate>Not fiscalized: PRRO is not connected yet</p>
+				</article>
+			</div>
+			<div class="no-print mt-3 flex flex-wrap gap-2">
+				<button type="button" class="w-btn" (click)="printReport(shown)">
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+					<span translate>Print</span>
+				</button>
+				<button type="button" class="w-btn" (click)="report.set(null)" translate>Close</button>
+			</div>
+		</section>
+	}
+
+	<section class="w-card no-print mt-4 overflow-x-auto">
+		<h2 class="w-title" translate>Closed shifts, last 14 days</h2>
+		<table class="w-table mt-2">
+			<thead>
+				<tr><th translate>Date</th><th translate>Cashier</th><th class="num" translate>Cash sales</th><th class="num" translate>Difference</th><th></th></tr>
+			</thead>
+			<tbody>
+				@for (item of closedShifts(); track item.id) {
+					<tr>
+						<td class="whitespace-nowrap">{{ item.day }}</td>
+						<td>{{ item.openedByName }}</td>
+						<td class="num">{{ money(item.totals?.cash ?? 0) }}</td>
+						<td class="num" [class.w-negative]="(item.counted ?? 0) - (item.expected ?? 0) !== 0">{{ money((item.counted ?? 0) - (item.expected ?? 0)) }}</td>
+						<td class="num"><button type="button" class="w-btn w-btn--sm" (click)="report.set(item)" translate>Z report</button></td>
+					</tr>
+				} @empty {
+					<tr><td colspan="5" class="w-muted" translate>No closed shifts yet.</td></tr>
+				}
+			</tbody>
+		</table>
+	</section>
+</app-crm-shell>

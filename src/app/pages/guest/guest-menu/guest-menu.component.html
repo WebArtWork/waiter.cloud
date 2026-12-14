@@ -26,12 +26,26 @@
 			<section class="w-card mb-4 text-center">
 				<span class="material-symbols-outlined text-[40px] text-[var(--c-accent)]" aria-hidden="true">check_circle</span>
 				<p class="w-title mt-1"><span translate>Order</span> № {{ number }}</p>
+				@if (order(); as current) {
+					<p class="mt-1 font-semibold text-[var(--c-text-strong)]">
+						@switch (current.status) {
+							@case ('new') { <span translate>Sent to the barista</span> }
+							@case ('preparing') { <span translate>Preparing</span> }
+							@case ('ready') { <span translate>Ready, come and get it</span> }
+							@case ('done') { <span translate>Handed over</span> }
+							@case ('cancelled') { <span translate>Cancelled</span> }
+						}
+					</p>
+					@if (!current.paid) {
+						<p class="text-sm" translate>Pay at the counter.</p>
+					}
+				}
 				@if (mode() === 'table') {
 					<p class="text-sm" translate>We will bring it to your table.</p>
 				} @else {
 					<p class="text-sm"><span translate>It will be ready in</span> {{ pickupTime() }} <span translate>min</span>.</p>
 				}
-				<a class="w-btn w-btn--sm mt-3" routerLink="/m/review" [queryParams]="{ s: subdomain() || null }" translate>Rate your visit</a>
+				<a class="w-btn w-btn--sm mt-3" routerLink="/m/review" [queryParams]="{ s: subdomain() || null, b: subdomain() ? null : liveId() || null }" translate>Rate your visit</a>
 			</section>
 		}
 
@@ -91,9 +105,17 @@
 					}
 				</ul>
 				<div class="w-tabs mt-4">
-					<button type="button" class="w-chip" [attr.aria-pressed]="mode() === 'pickup'" (click)="mode.set('pickup')" translate>Pickup</button>
-					<button type="button" class="w-chip" [attr.aria-pressed]="mode() === 'table'" (click)="mode.set('table')" translate>To my table</button>
+					@if (!live() || site().channels.pickup) {
+						<button type="button" class="w-chip" [attr.aria-pressed]="mode() === 'pickup'" (click)="mode.set('pickup')" translate>Pickup</button>
+					}
+					@if (!live() || site().channels.table) {
+						<button type="button" class="w-chip" [attr.aria-pressed]="mode() === 'table'" (click)="mode.set('table')" translate>To my table</button>
+					}
 				</div>
+				@if (mode() === 'table' && live() && !table()) {
+					<label class="w-label mt-3" for="g-table" translate>Table number</label>
+					<input id="g-table" class="w-input" inputmode="numeric" [value]="tableInput()" (input)="tableInput.set(inputValue($event))" />
+				}
 				@if (mode() === 'pickup') {
 					<p class="w-label mt-3" translate>Ready in</p>
 					<div class="w-tabs">
@@ -105,8 +127,14 @@
 					<input id="g-name" class="w-input" autocomplete="given-name" [value]="guestName()" (input)="guestName.set(inputValue($event))" />
 				}
 				<p class="mt-4 flex justify-between text-lg font-semibold text-[var(--c-text-strong)]"><span translate>Total</span><span>{{ money(total()) }}</span></p>
-				@if (live()) {
+				@if (live() && !anyChannel()) {
 					<p class="mt-2 text-sm" translate>Online orders for this coffee shop open soon. Show this list to the barista.</p>
+				} @else if (live()) {
+					@if (error()) {
+						<p class="mt-2 text-sm w-negative" role="alert" [translate]="error()">{{ error() }}</p>
+					}
+					<button type="button" class="w-btn w-btn--primary mt-3 w-full" [disabled]="sending() || !canOrder()" (click)="place()" translate>Send the order</button>
+					<p class="mt-2 w-muted" translate>You pay at the counter when you pick it up.</p>
 				} @else {
 					<button type="button" class="w-btn w-btn--primary mt-3 w-full" (click)="place()">
 						@if (mode() === 'pickup') {

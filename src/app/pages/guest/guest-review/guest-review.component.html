@@ -1,6 +1,6 @@
 <main id="main" class="flex min-h-dvh items-center justify-center bg-[var(--c-bg-primary)] px-4 py-10">
 	<section class="w-card w-full max-w-sm text-center">
-		<h1 class="text-xl font-semibold text-[var(--c-text-strong)]"><span translate>How was your visit to</span> {{ name }}?</h1>
+		<h1 class="text-xl font-semibold text-[var(--c-text-strong)]"><span translate>How was your visit to</span> {{ name() }}?</h1>
 		@if (!sent()) {
 			<div class="mt-4 flex justify-center gap-1" role="radiogroup" aria-label="Rating">
 				@for (star of stars; track star) {
@@ -12,7 +12,10 @@
 			@if (rating()) {
 				<label class="w-label mt-4 text-left" for="r-text" translate>Anything to add?</label>
 				<textarea id="r-text" class="w-input min-h-24" [value]="text()" (input)="text.set(inputValue($event))"></textarea>
-				<button type="button" class="w-btn w-btn--primary mt-3 w-full" (click)="sent.set(true)" translate>Send</button>
+				@if (error()) {
+					<p class="mt-2 text-sm w-negative" role="alert" [translate]="error()">{{ error() }}</p>
+				}
+				<button type="button" class="w-btn w-btn--primary mt-3 w-full" [disabled]="sending()" (click)="send()" translate>Send</button>
 			}
 		} @else if (rating() >= 4) {
 			<p class="mt-4 text-sm" translate>Thank you! Would you share it on Google Maps too? It helps us a lot.</p>
@@ -20,6 +23,6 @@
 		} @else {
 			<p class="mt-4 text-sm" translate>Thank you. The manager got your message and will sort it out.</p>
 		}
-		<a class="mt-6 inline-block w-muted underline" routerLink="/m" translate>Back to the menu</a>
+		<a class="mt-6 inline-block w-muted underline" routerLink="/m" [queryParams]="{ s: subdomain() || null, b: businessParam() || null }" translate>Back to the menu</a>
 	</section>
 </main>
