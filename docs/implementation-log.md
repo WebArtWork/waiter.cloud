@@ -1,5 +1,72 @@
 # Implementation log
 
+## 15 December 2026: Milestone 1, every CRM page live
+
+Built in the `milestone-1-live` worktree. Nothing is committed or pushed, and the Firestore rules
+were only checked with a dry run, not deployed.
+
+### What works now (live, with Firestore)
+
+- Till. Real menu, cart, counter or table order, loyalty by phone (new guests are added at
+  payment), free item on the 6th visit, points, promo codes, manual discount for managers, cash with
+  change, card or split. A sale needs an open shift and writes one batch: the order, the receipt,
+  the stock write-off from recipes, loyalty and the promo code use. The batch is not awaited, so the
+  till keeps working offline. Order numbers restart each day (`counters/{day}`).
+- Orders. Live board for the bar screen with timers and a channel filter; staff take payment for
+  unpaid guest orders (`/pos?order=<id>`); managers cancel unpaid orders.
+- Shift. Open with a float, cash in and out, X report, close with a cash count and a Z report, and
+  the closed shifts of the last 14 days. Reports say "Not fiscalized".
+- Receipts. By day, search, reprint with the business's legal details, refund with a reason
+  (owners and managers); a cash refund leaves the open shift's till.
+- Stock. Ingredients with levels, minimums and unit cost; deliveries (add stock, update the cost
+  and record a Supplies expense); write-offs with a reason; stock counts by cashiers; supplier
+  orders for what runs low.
+- Menu. Recipe per item (ingredient and amount per portion) with the food cost.
+- Guests. Guest base from the till, loyalty rules, promo codes, reviews from the review page.
+- Channels. Switch the QR menu, table orders and pickup orders on or off, number of tables, table
+  links. Stored in the public `public/site` document.
+- Guest menu. On a live business with a channel switched on, guests send real orders as anonymous
+  users and follow the status; payment is at the counter.
+- Dashboard, Money, Reports. Built from receipts: today's figures, revenue by hour, top sellers,
+  open shift, low stock; expenses, accounts and profit and loss for three months; sales by payment,
+  channel, cashier and hour, items with gross profit, income ledger with a single tax estimate,
+  print and CSV.
+- `LIVE_PAGES` lists every CRM page; a live session opens on the role's home page. The demo pages
+  are unchanged for `/demo`.
+- PRRO, Monobank and Telegram: client interface only (`feature/integrations/integrations.ts`, all
+  switched off). The proposed it.webart.work endpoints are in `CRM.md` → Server API; they need the
+  user's agreement first.
+
+### Firestore
+
+- Rules for `public/site`, `counters`, `orders` (guest create with limited fields, bar screen
+  status only), `receipts` (created with `fiscal: null`, refunds by managers only), `shifts`
+  (closed is final), stock, guests, promo codes, reviews, expenses and accounts.
+- No new indexes: every query is on one field (`day` ranges, `status`).
+- Dry run passed: `npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project waiter-cloud --dry-run`.
+
+### Checked
+
+- `npx tsc -p tsconfig.app.json --noEmit` and `npm run build` (21 routes prerendered): pass.
+- Browser at 375 px and 1280 px with a test live session: all 13 live pages open with no console
+  errors and no page overflow; the ingredient sheet and shift forms lay out correctly.
+- Translations: 105 new strings, English and Ukrainian, 541 keys in both files.
+
+### Not checked
+
+- Anything against real Firestore data: the new rules are not deployed, Google sign in needs a real
+  account, and the Firestore emulator needs Java, which is not installed. The rules compile but were
+  not exercised by tests.
+- Offline sales and the clock-based order number fallback.
+
+### Next steps
+
+1. Deploy rules (`npm run rules`), sign in, set up the menu with recipes and ingredients, open a
+   shift, sell, refund, close the shift, and send a guest order from `/m?s=<subdomain>`.
+2. Agree the it.webart.work API in `CRM.md` → Server API (PRRO, Monobank per business, Telegram,
+   Firebase Admin), then build it.
+3. Sizes and add-ons on live menu items, gift cards, loyalty settings per business.
+
 ## 14 December 2026: Milestone 1, first pass
 
 Built unattended from the plan agreed on 13 December. Nothing is committed or pushed, and the

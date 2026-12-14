@@ -117,39 +117,65 @@ export const routes: Routes = [
 		loadComponent: () =>
 			import('./pages/app/onboarding/onboarding.component').then((m) => m.OnboardingComponent),
 	},
-	crmPage('dashboard', () =>
-		import('./pages/crm/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+	crmPage(
+		'dashboard',
+		() => import('./pages/crm/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+		() => import('./pages/crm/dashboard/dashboard-live.component').then((m) => m.DashboardLiveComponent),
 	),
-	crmPage('pos', () => import('./pages/crm/pos/pos.component').then((m) => m.PosComponent)),
-	crmPage('orders', () =>
-		import('./pages/crm/orders/orders.component').then((m) => m.OrdersComponent),
+	crmPage(
+		'pos',
+		() => import('./pages/crm/pos/pos.component').then((m) => m.PosComponent),
+		() => import('./pages/crm/pos/pos-live.component').then((m) => m.PosLiveComponent),
 	),
-	crmPage('shift', () => import('./pages/crm/shift/shift.component').then((m) => m.ShiftComponent)),
-	crmPage('receipts', () =>
-		import('./pages/crm/receipts/receipts.component').then((m) => m.ReceiptsComponent),
+	crmPage(
+		'orders',
+		() => import('./pages/crm/orders/orders.component').then((m) => m.OrdersComponent),
+		() => import('./pages/crm/orders/orders-live.component').then((m) => m.OrdersLiveComponent),
+	),
+	crmPage(
+		'shift',
+		() => import('./pages/crm/shift/shift.component').then((m) => m.ShiftComponent),
+		() => import('./pages/crm/shift/shift-live.component').then((m) => m.ShiftLiveComponent),
+	),
+	crmPage(
+		'receipts',
+		() => import('./pages/crm/receipts/receipts.component').then((m) => m.ReceiptsComponent),
+		() => import('./pages/crm/receipts/receipts-live.component').then((m) => m.ReceiptsLiveComponent),
 	),
 	crmPage(
 		'menu',
 		() => import('./pages/crm/menu/menu.component').then((m) => m.MenuComponent),
 		() => import('./pages/crm/menu/menu-live.component').then((m) => m.MenuLiveComponent),
 	),
-	crmPage('stock', () => import('./pages/crm/stock/stock.component').then((m) => m.StockComponent)),
+	crmPage(
+		'stock',
+		() => import('./pages/crm/stock/stock.component').then((m) => m.StockComponent),
+		() => import('./pages/crm/stock/stock-live.component').then((m) => m.StockLiveComponent),
+	),
 	crmPage(
 		'staff',
 		() => import('./pages/crm/staff/staff.component').then((m) => m.StaffComponent),
 		() => import('./pages/crm/staff/staff-live.component').then((m) => m.StaffLiveComponent),
 	),
-	crmPage('finance', () =>
-		import('./pages/crm/finance/finance.component').then((m) => m.FinanceComponent),
+	crmPage(
+		'finance',
+		() => import('./pages/crm/finance/finance.component').then((m) => m.FinanceComponent),
+		() => import('./pages/crm/finance/finance-live.component').then((m) => m.FinanceLiveComponent),
 	),
-	crmPage('reports', () =>
-		import('./pages/crm/reports/reports.component').then((m) => m.ReportsComponent),
+	crmPage(
+		'reports',
+		() => import('./pages/crm/reports/reports.component').then((m) => m.ReportsComponent),
+		() => import('./pages/crm/reports/reports-live.component').then((m) => m.ReportsLiveComponent),
 	),
-	crmPage('guests', () =>
-		import('./pages/crm/guests/guests.component').then((m) => m.GuestsComponent),
+	crmPage(
+		'guests',
+		() => import('./pages/crm/guests/guests.component').then((m) => m.GuestsComponent),
+		() => import('./pages/crm/guests/guests-live.component').then((m) => m.GuestsLiveComponent),
 	),
-	crmPage('channels', () =>
-		import('./pages/crm/channels/channels.component').then((m) => m.ChannelsComponent),
+	crmPage(
+		'channels',
+		() => import('./pages/crm/channels/channels.component').then((m) => m.ChannelsComponent),
+		() => import('./pages/crm/channels/channels-live.component').then((m) => m.ChannelsLiveComponent),
 	),
 	crmPage(
 		'settings',

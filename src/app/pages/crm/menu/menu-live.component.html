@@ -93,6 +93,32 @@
 						</select>
 					</div>
 				</div>
+				<fieldset class="space-y-2">
+					<legend class="w-label" translate>Recipe per portion</legend>
+					@for (line of recipe(); track $index; let index = $index) {
+						<div class="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-center gap-2">
+							<select class="w-input" aria-label="Ingredient" [value]="line.ingredientId" (change)="setRecipeLine(index, { ingredientId: selectValue($event) })">
+								@for (item of ingredients.items(); track item.id) {
+									<option [value]="item.id" [selected]="item.id === line.ingredientId">{{ item.name }}</option>
+								}
+							</select>
+							<input class="w-input text-right" type="number" inputmode="decimal" [attr.aria-label]="'Amount, ' + unitOf(line.ingredientId)" [value]="line.amount || ''" (input)="setRecipeLine(index, { amount: inputNumber($event) ?? 0 })" />
+							<button type="button" class="w-btn w-btn--sm" aria-label="Remove" (click)="removeRecipeLine(index)">
+								<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+							</button>
+						</div>
+					}
+					@if (ingredients.items().length) {
+						<div class="flex items-center justify-between gap-2">
+							<button type="button" class="w-btn w-btn--sm" (click)="addRecipeLine()" translate>Add ingredient</button>
+							@if (recipe().length) {
+								<span class="w-muted"><span translate>Food cost</span>: {{ money(recipeCost()) }}</span>
+							}
+						</div>
+					} @else {
+						<p class="w-muted" translate>Add ingredients on the stock page to build recipes.</p>
+					}
+				</fieldset>
 				<div class="flex gap-2">
 					<button type="submit" class="w-btn w-btn--primary flex-1" [disabled]="itemForm().invalid()" translate>Save</button>
 					@if (editingId()) {

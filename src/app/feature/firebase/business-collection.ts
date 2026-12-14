@@ -8,6 +8,11 @@ export interface LiveDoc {
 
 type NewDoc<T> = Omit<T, 'id'>;
 
+type Firestore = typeof import('firebase/firestore');
+
+/** Query constraints for `watch()`, for example `(fs) => [fs.where('day', '>=', from)]`. */
+export type Constraints = (fs: Firestore) => import('firebase/firestore').QueryConstraint[];
+
 /**
  * Live list plus create, update and delete for one subcollection of a business:
  * `businesses/{businessId}/{name}`. Browser only; call `watch()` from a live page.
@@ -19,25 +24,33 @@ export class BusinessCollection<T extends LiveDoc> {
 
 	private _stop?: () => void;
 	private _businessId = '';
+	private _key = '';
+	private _run = 0;
 
 	constructor(
 		private readonly _name: string,
 		private readonly _sort: (a: T, b: T) => number = () => 0,
 	) {}
 
-	async watch(businessId: string) {
-		if (this._businessId === businessId && this._stop) return;
+	/** Live list; `key` names the query, so a new key with new constraints re-subscribes. */
+	async watch(businessId: string, constraints?: Constraints, key = '') {
+		if (this._businessId === businessId && this._key === key) return;
 
 		this.stop();
 		this._businessId = businessId;
+		this._key = key;
+		const run = ++this._run;
 		this.loading.set(true);
 		this.error.set('');
 
 		try {
 			const [db, fs] = await Promise.all([getDb(), import('firebase/firestore')]);
 
+			const collection = fs.collection(db, 'businesses', businessId, this._name);
+			if (run !== this._run) return;
+
 			this._stop = fs.onSnapshot(
-				fs.collection(db, 'businesses', businessId, this._name),
+				constraints ? fs.query(collection, ...constraints(fs)) : collection,
 				(snapshot) => {
 					this.items.set(
 						snapshot.docs
@@ -54,9 +67,11 @@ export class BusinessCollection<T extends LiveDoc> {
 	}
 
 	stop() {
+		this._run++;
 		this._stop?.();
 		this._stop = undefined;
 		this._businessId = '';
+		this._key = '';
 	}
 
 	add(data: NewDoc<T>) {
