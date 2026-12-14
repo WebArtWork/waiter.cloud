@@ -1,0 +1,46 @@
+<app-crm-shell title="Settings">
+	<form class="w-card max-w-2xl space-y-4" (submit)="$event.preventDefault(); save()" novalidate>
+		<h2 class="w-title" translate>Business</h2>
+		@if (subdomain()) {
+			<p class="text-sm"><span translate>Web address</span>: <span class="font-mono font-semibold">{{ subdomain() }}.waiter.cloud</span></p>
+		}
+		<div>
+			<label class="w-label" for="st-name" translate>Business name</label>
+			<input id="st-name" class="w-input" [formField]="settingsForm.name" />
+		</div>
+		<h2 class="w-title pt-2" translate>Legal details</h2>
+		<div>
+			<label class="w-label" for="st-legal" translate>Legal name</label>
+			<input id="st-legal" class="w-input" placeholder="FOP Surname Name Patronymic" [formField]="settingsForm.legalName" />
+		</div>
+		<div class="grid gap-4 sm:grid-cols-3">
+			<div>
+				<label class="w-label" for="st-type" translate>Legal form</label>
+				<select id="st-type" class="w-input" [formField]="settingsForm.legalType">
+					<option value="fop" translate>Sole proprietor (FOP)</option>
+					<option value="llc" translate>Company (LLC)</option>
+				</select>
+			</div>
+			<div>
+				<label class="w-label" for="st-tax" translate>Tax ID</label>
+				<input id="st-tax" class="w-input" inputmode="numeric" [formField]="settingsForm.taxId" />
+			</div>
+			<div>
+				<label class="w-label" for="st-group" translate>Single tax group</label>
+				<select id="st-group" class="w-input" [formField]="settingsForm.taxGroup">
+					<option value="2" translate>Group 2</option>
+					<option value="3" translate>Group 3</option>
+					<option value="general" translate>General system</option>
+				</select>
+			</div>
+		</div>
+		@if (message()) {
+			<p class="text-sm" role="status" [translate]="message()">{{ message() }}</p>
+		}
+		@if (canEdit) {
+			<button type="submit" class="w-btn w-btn--primary" [disabled]="saving() || loading()" translate>Save</button>
+		} @else {
+			<p class="w-muted" translate>Only the owner can change legal details.</p>
+		}
+	</form>
+</app-crm-shell>

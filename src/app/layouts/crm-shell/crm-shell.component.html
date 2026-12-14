@@ -1,0 +1,183 @@
+<div class="min-h-dvh bg-[var(--c-bg-primary)] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+	<aside
+		class="no-print sticky top-0 hidden h-dvh flex-col border-r border-[var(--c-border)] bg-[var(--c-bg-secondary)] lg:flex"
+		aria-label="CRM navigation"
+	>
+		<a class="theme-focus flex items-center gap-3 px-5 py-5" routerLink="/">
+			<img ngSrc="logo.png" width="32" height="32" alt="" />
+			<span class="text-sm font-semibold tracking-[0.12em] text-[var(--c-text-strong)]"
+				>Waiter Cloud</span
+			>
+		</a>
+		<div class="mx-3 mb-3 rounded-[var(--radius-card)] bg-[var(--c-bg-primary)] px-3 py-2">
+			<p class="truncate text-sm font-semibold text-[var(--c-text-strong)]">
+				{{ session.businessName() }}
+			</p>
+			<p class="truncate text-xs text-[var(--c-text-muted)]" [translate]="roleLabel()">
+				{{ roleLabel() }}
+			</p>
+		</div>
+		<nav class="flex-1 overflow-y-auto px-3">
+			@for (item of items(); track item.key) {
+				<a
+					class="theme-focus mb-1 flex min-h-11 items-center gap-3 rounded-[var(--radius)] px-3 text-sm font-medium text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)]"
+					[routerLink]="'/' + item.key"
+					routerLinkActive="w-nav-active"
+				>
+					<span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ item.icon }}</span>
+					<span class="flex-1" [translate]="item.label">{{ item.label }}</span>
+					@if (item.lockedPlan) {
+						<span class="w-badge w-badge--accent">{{ item.lockedPlan }}</span>
+					}
+				</a>
+			}
+		</nav>
+		<div class="border-t border-[var(--c-border)] p-3">
+			<a
+				class="theme-focus flex min-h-11 items-center gap-3 rounded-[var(--radius)] px-3 text-sm font-medium text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)]"
+				routerLink="/profile"
+				routerLinkActive="w-nav-soft-active"
+			>
+				<span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+				<span translate>Profile</span>
+			</a>
+			<div class="mt-2 flex gap-2 px-1">
+				<button type="button" class="w-btn w-btn--sm flex-1" (click)="toggleLanguage()">
+					{{ languageLabel() }}
+				</button>
+				<button
+					type="button"
+					class="w-btn w-btn--sm"
+					[attr.aria-label]="modeLabel()"
+					(click)="toggleMode()"
+				>
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
+				</button>
+			</div>
+		</div>
+	</aside>
+
+	<div class="flex min-w-0 flex-col">
+		<header
+			class="no-print sticky top-0 z-40 flex min-h-14 items-center gap-3 border-b border-[var(--c-border)] bg-[var(--c-bg-secondary)]/95 px-4 backdrop-blur sm:px-6"
+		>
+			<img class="lg:hidden" ngSrc="logo.png" width="28" height="28" alt="" />
+			<div class="min-w-0 flex-1">
+				<h1 class="truncate text-base font-semibold text-[var(--c-text-strong)]" [translate]="title()">
+					{{ title() }}
+				</h1>
+				<p class="truncate text-xs text-[var(--c-text-muted)]">
+					@if (subtitle()) {
+						<span [translate]="subtitle()">{{ subtitle() }}</span>
+					} @else {
+						{{ session.businessName() }}
+					}
+				</p>
+			</div>
+			@if (!session.isLive()) {
+				<a class="w-badge w-badge--accent" routerLink="/demo">
+					<span translate>Demo</span> · <span [translate]="roleLabel()">{{ roleLabel() }}</span>
+				</a>
+			}
+			<a
+				class="theme-focus inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--c-border)] lg:hidden"
+				routerLink="/profile"
+				aria-label="Profile"
+			>
+				<span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+			</a>
+		</header>
+
+		@if (soonPage(); as soon) {
+			<p class="no-print mx-4 mt-4 rounded-[var(--radius-card)] bg-[var(--c-bg-secondary)] p-3 text-sm sm:mx-6">
+				<span class="font-semibold text-[var(--c-text-strong)]" [translate]="soon">{{ soon }}</span>:
+				<span translate>this section is not connected to your data yet. Open the demo to see how it will work.</span>
+			</p>
+		}
+		@if (lockedNotice(); as locked) {
+			<p class="no-print mx-4 mt-4 rounded-[var(--radius-card)] bg-[var(--c-bg-secondary)] p-3 text-sm sm:mx-6">
+				<span class="font-semibold text-[var(--c-text-strong)]" [translate]="locked.page">{{ locked.page }}</span>
+				<span translate>is part of the plan</span> {{ locked.plan }}.
+				<a class="font-semibold text-[var(--c-accent)] underline" routerLink="/demo" translate>Change the demo plan</a>
+			</p>
+		}
+
+		<main id="main" class="flex-1 px-4 pb-28 pt-4 sm:px-6 lg:pb-10">
+			<ng-content />
+		</main>
+	</div>
+
+	<nav
+		class="no-print fixed inset-x-0 bottom-0 z-50 grid border-t border-[var(--c-border)] bg-[var(--c-bg-secondary)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+		[style.grid-template-columns]="'repeat(' + (bottomItems().length + 1) + ', minmax(0, 1fr))'"
+		aria-label="Main sections"
+	>
+		@for (item of bottomItems(); track item.key) {
+			<a
+				class="theme-focus flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--c-text-muted)]"
+				[routerLink]="'/' + item.key"
+				routerLinkActive="w-tab-active"
+			>
+				<span class="material-symbols-outlined text-[24px]" aria-hidden="true">{{ item.icon }}</span>
+				<span class="max-w-full truncate px-1" [translate]="item.label">{{ item.label }}</span>
+			</a>
+		}
+		<button
+			type="button"
+			class="theme-focus flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--c-text-muted)]"
+			[attr.aria-expanded]="moreOpen()"
+			(click)="moreOpen.set(true)"
+		>
+			<span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+			<span translate>More</span>
+		</button>
+	</nav>
+
+	@if (moreOpen()) {
+		<div class="w-sheet-backdrop no-print lg:hidden" (click)="moreOpen.set(false)">
+			<div class="w-sheet" role="dialog" aria-modal="true" aria-label="More sections" (click)="$event.stopPropagation()">
+				<div class="mb-4 flex items-center justify-between">
+					<div>
+						<p class="w-title">{{ session.businessName() }}</p>
+						<p class="w-muted" [translate]="roleLabel()">{{ roleLabel() }}</p>
+					</div>
+					<button type="button" class="w-btn w-btn--sm" aria-label="Close" (click)="moreOpen.set(false)">
+						<span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+					</button>
+				</div>
+				<div class="grid grid-cols-3 gap-2">
+					@for (item of moreItems(); track item.key) {
+						<a
+							class="theme-focus flex min-h-20 flex-col items-center justify-center gap-1 rounded-[var(--radius-card)] bg-[var(--c-bg-primary)] p-2 text-center text-xs font-medium text-[var(--c-text-strong)]"
+							[routerLink]="'/' + item.key"
+							(click)="moreOpen.set(false)"
+						>
+							<span class="material-symbols-outlined text-[24px] text-[var(--c-accent)]" aria-hidden="true">{{ item.icon }}</span>
+							<span [translate]="item.label">{{ item.label }}</span>
+							@if (item.lockedPlan) {
+								<span class="w-badge w-badge--accent">{{ item.lockedPlan }}</span>
+							}
+						</a>
+					}
+					<a
+						class="theme-focus flex min-h-20 flex-col items-center justify-center gap-1 rounded-[var(--radius-card)] bg-[var(--c-bg-primary)] p-2 text-center text-xs font-medium text-[var(--c-text-strong)]"
+						routerLink="/profile"
+						(click)="moreOpen.set(false)"
+					>
+						<span class="material-symbols-outlined text-[24px] text-[var(--c-accent)]" aria-hidden="true">person</span>
+						<span translate>Profile</span>
+					</a>
+				</div>
+				<div class="mt-4 flex flex-wrap gap-2">
+					<button type="button" class="w-btn w-btn--sm" (click)="toggleLanguage()">{{ languageLabel() }}</button>
+					<button type="button" class="w-btn w-btn--sm" (click)="toggleMode()" [translate]="modeLabel()">
+						{{ modeLabel() }}
+					</button>
+					@if (!session.isLive()) {
+						<button type="button" class="w-btn w-btn--sm" (click)="exitDemo()" translate>Change demo role</button>
+					}
+				</div>
+			</div>
+		</div>
+	}
+</div>

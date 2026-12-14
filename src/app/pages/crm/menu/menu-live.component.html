@@ -1,0 +1,105 @@
+<app-crm-shell title="Menu">
+	@if (categories.error() || items.error()) {
+		<p class="mb-3 text-sm w-negative" role="alert" [translate]="categories.error() || items.error()">{{ categories.error() || items.error() }}</p>
+	}
+
+	<div class="flex flex-wrap items-center gap-2">
+		<div class="w-tabs flex-1">
+			@for (item of categories.items(); track item.id) {
+				<button type="button" class="w-chip" [attr.aria-pressed]="activeCategory() === item.id" (click)="category.set(item.id)">{{ item.name }}</button>
+			}
+		</div>
+		@if (canEdit && categories.items().length) {
+			<button type="button" class="w-btn w-btn--primary w-btn--sm" (click)="openNew()">
+				<span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+				<span translate>Add item</span>
+			</button>
+		}
+	</div>
+
+	@if (canEdit) {
+		<form class="mt-3 flex gap-2" (submit)="$event.preventDefault(); addCategory()">
+			<input class="w-input" placeholder="New category, for example Coffee" aria-label="New category" [value]="newCategory()" (input)="setNewCategory($event)" />
+			<button type="submit" class="w-btn" translate>Add category</button>
+		</form>
+	}
+
+	@if (categories.loading()) {
+		<p class="w-empty mt-4" translate>Loading the menu</p>
+	} @else if (!categories.items().length) {
+		<p class="w-empty mt-4" translate>Start with a category, then add items to it.</p>
+	} @else {
+		<ul class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+			@for (item of visible(); track item.id) {
+				<li class="w-card">
+					<div class="flex items-start justify-between gap-3">
+						<div class="min-w-0">
+							<p class="font-semibold text-[var(--c-text-strong)]">{{ item.name }}</p>
+							<p class="w-muted">{{ item.description }}</p>
+						</div>
+						<p class="whitespace-nowrap font-semibold text-[var(--c-text-strong)]">{{ money(item.price) }}</p>
+					</div>
+					<div class="mt-3 flex items-center justify-between gap-2">
+						@if (canEdit) {
+							<button type="button" class="w-btn w-btn--sm" (click)="openEdit(item)" translate>Edit</button>
+						}
+						@if (canStop) {
+							<label class="flex items-center gap-2 text-sm">
+								<input type="checkbox" [checked]="item.available" (change)="toggle(item)" />
+								@if (item.available) {
+									<span translate>On sale</span>
+								} @else {
+									<span class="w-negative" translate>Stop list</span>
+								}
+							</label>
+						}
+					</div>
+				</li>
+			} @empty {
+				<li class="w-empty" translate>No items in this category yet.</li>
+			}
+		</ul>
+	}
+
+	@if (sheetOpen()) {
+		<div class="w-sheet-backdrop" (click)="sheetOpen.set(false)">
+			<form class="w-sheet space-y-3" role="dialog" aria-modal="true" aria-label="Menu item" (click)="$event.stopPropagation()" (submit)="$event.preventDefault(); save()" novalidate>
+				<p class="w-title">
+					@if (editingId()) {
+						<span translate>Edit item</span>
+					} @else {
+						<span translate>New item</span>
+					}
+				</p>
+				<div>
+					<label class="w-label" for="mi-name" translate>Name</label>
+					<input id="mi-name" class="w-input" [formField]="itemForm.name" />
+				</div>
+				<div>
+					<label class="w-label" for="mi-desc" translate>Description</label>
+					<input id="mi-desc" class="w-input" [formField]="itemForm.description" />
+				</div>
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="w-label" for="mi-price" translate>Price, ₴</label>
+						<input id="mi-price" class="w-input" type="number" inputmode="decimal" [formField]="itemForm.price" />
+					</div>
+					<div>
+						<label class="w-label" for="mi-cat" translate>Category</label>
+						<select id="mi-cat" class="w-input" [formField]="itemForm.categoryId">
+							@for (item of categories.items(); track item.id) {
+								<option [value]="item.id">{{ item.name }}</option>
+							}
+						</select>
+					</div>
+				</div>
+				<div class="flex gap-2">
+					<button type="submit" class="w-btn w-btn--primary flex-1" [disabled]="itemForm().invalid()" translate>Save</button>
+					@if (editingId()) {
+						<button type="button" class="w-btn w-btn--danger" (click)="remove()" translate>Delete</button>
+					}
+				</div>
+			</form>
+		</div>
+	}
+</app-crm-shell>

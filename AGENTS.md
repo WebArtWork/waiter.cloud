@@ -21,6 +21,17 @@ APIs must be imported from `@wawjs/ngx-default`.
 - Build: `npm run build` (production prerender build plus `tools/seo/generate-static-seo.mjs`); there
   are no tests
 
+## Waiter Cloud CRM
+
+`CRM.md` is the source of truth for the CRM business logic: roles, pages, live versus demo pages and
+the Firestore data model. Read it before touching roles, permissions or CRM pages, and update it
+first when that logic changes. The product roadmap with feature IDs is `docs/roadmap.md`. Firestore
+rules live in `firestore.rules` and are deployed with `npm run rules`.
+
+Translations: write English in templates (`translate` attribute) or `tr('...')` in TypeScript, then
+run `npm run i18n`. It appends new keys to `src/i18n/en.json`; add the Ukrainian text to
+`src/i18n/ua.json` at the same positions.
+
 ## Package Guidance
 
 After reading this file, load the package guidance from:

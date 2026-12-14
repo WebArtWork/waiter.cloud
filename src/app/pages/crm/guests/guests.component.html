@@ -1,0 +1,92 @@
+<app-crm-shell title="Guests">
+	<div class="w-tabs" role="tablist">
+		@for (item of tabs; track item.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+		}
+	</div>
+
+	@switch (tab()) {
+		@case ('guests') {
+			<input class="w-input mt-4" type="search" placeholder="Name or phone" aria-label="Name or phone" [value]="query()" (input)="query.set(inputValue($event))" />
+			<ul class="mt-3 grid gap-3 md:grid-cols-2">
+				@for (guest of guests(); track guest.id) {
+					<li class="w-card">
+						<div class="flex justify-between gap-3">
+							<p class="font-semibold text-[var(--c-text-strong)]">{{ guest.name }}</p>
+							<span class="w-badge w-badge--accent">{{ guest.points }} <span translate>points</span></span>
+						</div>
+						<p class="w-muted">{{ guest.phone }}</p>
+						<p class="mt-2 text-sm">
+							{{ guest.visits }} <span translate>visits</span> · {{ money(guest.spent) }} · <span translate>last visit</span> {{ guest.lastVisit }}
+						</p>
+					</li>
+				}
+			</ul>
+		}
+		@case ('loyalty') {
+			<div class="mt-4 grid gap-4 md:grid-cols-2">
+				<section class="w-card">
+					<h2 class="w-title" translate>Stamp card</h2>
+					<p class="mt-1 text-sm" translate>Every 6th coffee is free. The till offers it automatically.</p>
+					<div class="mt-4 flex gap-2">
+						@for (stamp of stamps; track stamp) {
+							<span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[var(--c-accent)]">
+								<span class="material-symbols-outlined text-[20px] text-[var(--c-accent)]" aria-hidden="true">{{ stamp === 6 ? 'redeem' : 'coffee' }}</span>
+							</span>
+						}
+					</div>
+				</section>
+				<section class="w-card">
+					<h2 class="w-title" translate>Points</h2>
+					<p class="mt-1 text-sm" translate>3% of every purchase comes back as points. 1 point is 1 ₴ off the next order.</p>
+				</section>
+			</div>
+		}
+		@case ('promo') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<h2 class="w-title" translate>Promo codes</h2>
+				<table class="w-table mt-2">
+					<thead>
+						<tr><th translate>Code</th><th translate>Discount</th><th translate>Valid until</th><th class="num" translate>Used</th></tr>
+					</thead>
+					<tbody>
+						@for (promo of promos; track promo.code) {
+							<tr><td class="font-mono">{{ promo.code }}</td><td>{{ promo.discount }}</td><td>{{ promo.until }}</td><td class="num">{{ promo.used }}{{ promo.limit ? ' / ' + promo.limit : '' }}</td></tr>
+						}
+					</tbody>
+				</table>
+			</section>
+			<section class="w-card mt-4">
+				<h2 class="w-title" translate>Gift cards</h2>
+				<ul class="mt-2 space-y-1 text-sm">
+					@for (card of giftCards; track card.code) {
+						<li class="flex justify-between gap-3"><span class="font-mono">{{ card.code }}</span><span>{{ card.owner }}</span><span class="font-semibold">{{ money(card.balance) }}</span></li>
+					}
+				</ul>
+			</section>
+		}
+		@case ('reviews') {
+			<p class="mt-4 text-sm"><span translate>Average rating</span>: <strong>{{ rating }}</strong> / 5</p>
+			<ul class="mt-3 space-y-3">
+				@for (review of reviews; track $index) {
+					<li class="w-card">
+						<div class="flex justify-between gap-3">
+							<span class="font-semibold text-[var(--c-text-strong)]">{{ review.guest }}</span>
+							<span class="text-[var(--c-accent)]" [attr.aria-label]="review.rating + ' / 5'">{{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}</span>
+						</div>
+						<p class="mt-1 text-sm">{{ review.text }}</p>
+						<p class="mt-1 w-muted">
+							{{ review.date }} ·
+							@if (review.sentToGoogle) {
+								<span translate>Guest was asked to post it on Google Maps</span>
+							} @else {
+								<span translate>Kept private, the manager got it in Telegram</span>
+							}
+						</p>
+					</li>
+				}
+			</ul>
+		}
+		@default {}
+	}
+</app-crm-shell>

@@ -1,6 +1,9 @@
+import { Type } from '@angular/core';
 import { Routes } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
+import { roleGuard } from './shared/role.guard';
+import { isLiveSession, PAGE_BY_KEY } from './shared/role';
 
 const notFoundRoute = {
 	data: {
@@ -12,6 +15,21 @@ const notFoundRoute = {
 	loadComponent: () =>
 		import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
 };
+
+type Loader = () => Promise<Type<unknown>>;
+
+const appMeta = (title: string) => ({ meta: { title, robots: 'noindex, nofollow' } });
+
+/**
+ * A CRM page: the live component for a signed-in business member, the seeded demo otherwise
+ * (CRM.md → Product shape). Prerender has no session, so it renders the demo.
+ */
+const crmPage = (path: string, demo: Loader, live?: Loader) => ({
+	path,
+	canActivate: [roleGuard],
+	data: appMeta(PAGE_BY_KEY[path]?.label ?? 'Profile'),
+	loadComponent: () => (live && isLiveSession() ? live() : demo()),
+});
 
 export const routes: Routes = [
 	{
@@ -27,6 +45,79 @@ export const routes: Routes = [
 		},
 		loadComponent: () =>
 			import('./pages/landing/landing.component').then((m) => m.LandingComponent),
+	},
+	{
+		path: 'login',
+		data: appMeta('Sign in'),
+		loadComponent: () => import('./pages/app/login/login.component').then((m) => m.LoginComponent),
+	},
+	{
+		path: 'demo',
+		data: appMeta('Demo'),
+		loadComponent: () => import('./pages/app/demo/demo.component').then((m) => m.DemoComponent),
+	},
+	{
+		path: 'onboarding',
+		data: appMeta('Set up your business'),
+		loadComponent: () =>
+			import('./pages/app/onboarding/onboarding.component').then((m) => m.OnboardingComponent),
+	},
+	crmPage('dashboard', () =>
+		import('./pages/crm/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+	),
+	crmPage('pos', () => import('./pages/crm/pos/pos.component').then((m) => m.PosComponent)),
+	crmPage('orders', () =>
+		import('./pages/crm/orders/orders.component').then((m) => m.OrdersComponent),
+	),
+	crmPage('shift', () => import('./pages/crm/shift/shift.component').then((m) => m.ShiftComponent)),
+	crmPage('receipts', () =>
+		import('./pages/crm/receipts/receipts.component').then((m) => m.ReceiptsComponent),
+	),
+	crmPage(
+		'menu',
+		() => import('./pages/crm/menu/menu.component').then((m) => m.MenuComponent),
+		() => import('./pages/crm/menu/menu-live.component').then((m) => m.MenuLiveComponent),
+	),
+	crmPage('stock', () => import('./pages/crm/stock/stock.component').then((m) => m.StockComponent)),
+	crmPage(
+		'staff',
+		() => import('./pages/crm/staff/staff.component').then((m) => m.StaffComponent),
+		() => import('./pages/crm/staff/staff-live.component').then((m) => m.StaffLiveComponent),
+	),
+	crmPage('finance', () =>
+		import('./pages/crm/finance/finance.component').then((m) => m.FinanceComponent),
+	),
+	crmPage('reports', () =>
+		import('./pages/crm/reports/reports.component').then((m) => m.ReportsComponent),
+	),
+	crmPage('guests', () =>
+		import('./pages/crm/guests/guests.component').then((m) => m.GuestsComponent),
+	),
+	crmPage('channels', () =>
+		import('./pages/crm/channels/channels.component').then((m) => m.ChannelsComponent),
+	),
+	crmPage(
+		'settings',
+		() => import('./pages/crm/settings/settings.component').then((m) => m.SettingsComponent),
+		() =>
+			import('./pages/crm/settings/settings-live.component').then((m) => m.SettingsLiveComponent),
+	),
+	crmPage('profile', () =>
+		import('./pages/crm/profile/profile.component').then((m) => m.ProfileComponent),
+	),
+	{
+		path: 'm',
+		data: appMeta('Menu'),
+		loadComponent: () =>
+			import('./pages/guest/guest-menu/guest-menu.component').then((m) => m.GuestMenuComponent),
+	},
+	{
+		path: 'm/review',
+		data: appMeta('Leave a review'),
+		loadComponent: () =>
+			import('./pages/guest/guest-review/guest-review.component').then(
+				(m) => m.GuestReviewComponent,
+			),
 	},
 	// Prerendered to 404/index.html; the deploy workflow publishes it as 404.html for GitHub Pages.
 	{ path: '404', ...notFoundRoute },

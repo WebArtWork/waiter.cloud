@@ -1,0 +1,72 @@
+<app-crm-shell title="Reports">
+	<div class="no-print w-tabs" role="tablist">
+		@for (item of tabs; track item.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+		}
+	</div>
+
+	@switch (tab()) {
+		@case ('sales') {
+			<section class="w-card mt-4">
+				<h2 class="w-title"><span translate>Sales today</span>: {{ money(salesTotal) }}</h2>
+				<ul class="mt-3 space-y-3">
+					@for (row of byMethod; track row.label) {
+						<li class="text-sm">
+							<div class="flex justify-between"><span [translate]="row.label">{{ row.label }}</span><span class="font-semibold">{{ money(row.amount) }}</span></div>
+							<div class="w-bar mt-1"><span [style.width.%]="salesTotal ? (row.amount / salesTotal) * 100 : 0"></span></div>
+						</li>
+					}
+				</ul>
+			</section>
+		}
+		@case ('items') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<table class="w-table">
+					<thead>
+						<tr><th translate>Item</th><th class="num" translate>Sold</th><th class="num" translate>Revenue</th><th class="num" translate>Gross profit</th></tr>
+					</thead>
+					<tbody>
+						@for (row of itemRows(); track row.name) {
+							<tr><td>{{ row.name }}</td><td class="num">{{ row.qty }}</td><td class="num">{{ money(row.revenue) }}</td><td class="num">{{ money(row.profit) }}</td></tr>
+						}
+					</tbody>
+				</table>
+			</section>
+		}
+		@case ('legal') {
+			<section class="w-card w-print-area mt-4">
+				<h2 class="w-title" translate>Income ledger, December 2026</h2>
+				<p class="w-muted">{{ legal.legalName }} · {{ legal.taxId }} · <span [translate]="legal.taxGroup">{{ legal.taxGroup }}</span></p>
+				<div class="mt-3 overflow-x-auto">
+					<table class="w-table">
+						<thead>
+							<tr><th translate>Date</th><th class="num" translate>Cash</th><th class="num" translate>Card</th><th class="num" translate>Income</th></tr>
+						</thead>
+						<tbody>
+							@for (day of ledger; track day.date) {
+								<tr><td>{{ day.date }}</td><td class="num">{{ money(day.cash) }}</td><td class="num">{{ money(day.card) }}</td><td class="num">{{ money(day.total) }}</td></tr>
+							}
+							<tr class="font-semibold"><td translate>Total</td><td></td><td></td><td class="num">{{ money(ledgerTotal) }}</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<dl class="mt-4 grid grid-cols-2 gap-3">
+					<div class="w-kpi"><dt translate>Single tax, 5%</dt><dd>{{ money(singleTax) }}</dd></div>
+					<div class="w-kpi"><dt translate>Social contribution (ESV)</dt><dd>{{ money(1902.34) }}</dd></div>
+				</dl>
+				<p class="mt-3 text-sm" translate>An estimate for planning. Your accountant files the declaration.</p>
+			</section>
+			<div class="no-print mt-3 flex flex-wrap gap-2">
+				<button type="button" class="w-btn" (click)="print()">
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+					<span translate>Print</span>
+				</button>
+				<button type="button" class="w-btn" (click)="exportCsv()">
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+					<span translate>Export CSV for the accountant</span>
+				</button>
+			</div>
+		}
+		@default {}
+	}
+</app-crm-shell>

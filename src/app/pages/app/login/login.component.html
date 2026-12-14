@@ -1,0 +1,52 @@
+<main class="flex min-h-dvh items-center justify-center bg-[var(--c-bg-primary)] px-4 py-10">
+	<section class="w-card w-full max-w-sm p-6" aria-labelledby="login-title">
+		<a class="mb-6 flex items-center gap-3" routerLink="/">
+			<img ngSrc="logo.png" width="40" height="40" alt="" priority />
+			<span class="text-sm font-semibold tracking-[0.12em] text-[var(--c-text-strong)]">Waiter Cloud</span>
+		</a>
+		<h1 id="login-title" class="text-2xl font-semibold text-[var(--c-text-strong)]" translate>Sign in</h1>
+
+		@if (choices().length) {
+			<p class="mt-2 text-sm" translate>Choose a business</p>
+			<ul class="mt-4 space-y-2">
+				@for (choice of choices(); track choice.businessId) {
+					<li>
+						<button type="button" class="w-btn w-full justify-between" (click)="open(choice)">
+							<span>{{ choice.businessName }}</span>
+							<span class="w-muted" [translate]="roleLabel[choice.role]">{{ roleLabel[choice.role] }}</span>
+						</button>
+					</li>
+				}
+			</ul>
+			<a class="w-btn mt-3 w-full" routerLink="/onboarding" translate>Create another business</a>
+		} @else {
+			<p class="mt-2 text-sm leading-6" translate>
+				Owners and staff sign in with a Google account. Staff need an invite from the owner first.
+			</p>
+			<button
+				type="button"
+				class="w-btn w-btn--primary mt-6 w-full"
+				[disabled]="auth.busy() || loading()"
+				(click)="signIn()"
+			>
+				<span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>
+				@if (loading()) {
+					<span translate>Loading your businesses</span>
+				} @else {
+					<span translate>Continue with Google</span>
+				}
+			</button>
+		}
+
+		@if (auth.error() || loadError()) {
+			<p class="mt-3 text-sm text-[var(--c-secondary)]" role="alert" [translate]="auth.error() || loadError()">
+				{{ auth.error() || loadError() }}
+			</p>
+		}
+
+		<div class="mt-6 border-t border-[var(--c-border)] pt-4 text-sm">
+			<span translate>Just looking?</span>
+			<a class="font-semibold text-[var(--c-accent)] underline" routerLink="/demo" translate>Open the demo</a>
+		</div>
+	</section>
+</main>

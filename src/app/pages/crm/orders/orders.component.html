@@ -1,0 +1,63 @@
+<app-crm-shell title="Orders">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="w-tabs">
+			@for (item of filters; track item.key) {
+				<button type="button" class="w-chip" [attr.aria-pressed]="filter() === item.key" (click)="filter.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+			}
+		</div>
+		<p class="w-muted"><span translate>Handed over today</span>: {{ doneCount() }}</p>
+	</div>
+
+	<div class="w-tabs mt-3 lg:hidden" role="tablist">
+		@for (column of columns; track column.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="active() === column.key" [attr.aria-pressed]="active() === column.key" (click)="active.set(column.key)">
+				<span [translate]="column.label">{{ column.label }}</span> · {{ inColumn(column.key).length }}
+			</button>
+		}
+	</div>
+
+	<div class="mt-3 grid gap-4 lg:grid-cols-3">
+		@for (column of columns; track column.key) {
+			<section class="lg:block" [class.hidden]="active() !== column.key" [attr.aria-label]="column.label">
+				<h2 class="w-title mb-3 hidden lg:block"><span [translate]="column.label">{{ column.label }}</span> · {{ inColumn(column.key).length }}</h2>
+				<ul class="space-y-3">
+					@for (order of inColumn(column.key); track order.id) {
+						<li class="w-card">
+							<div class="flex items-start justify-between gap-3">
+								<div>
+									<p class="text-lg font-semibold text-[var(--c-text-strong)]">№ {{ order.number }}</p>
+									<p class="w-muted">
+										<span [translate]="channelLabel[order.channel]">{{ channelLabel[order.channel] }}</span>
+										@if (order.table) { {{ order.table }} }
+										@if (order.pickupAt) { · {{ order.pickupAt }} · {{ order.guest }} }
+									</p>
+								</div>
+								<span class="w-badge" [class.w-badge--danger]="order.minutes >= 8">{{ order.minutes }} <span translate>min</span></span>
+							</div>
+							<ul class="mt-3 space-y-1 text-sm">
+								@for (line of order.lines; track $index) {
+									<li>
+										<span class="font-semibold text-[var(--c-text-strong)]">{{ line.qty }} ×</span> {{ line.name }}
+										@if (line.note) {
+											<span class="w-badge w-badge--accent ml-1">{{ line.note }}</span>
+										}
+									</li>
+								}
+							</ul>
+							<div class="mt-3 flex items-center justify-between gap-3">
+								@if (order.paid) {
+									<span class="w-muted" translate>Paid</span>
+								} @else {
+									<span class="w-badge w-badge--danger" translate>Not paid</span>
+								}
+								<button type="button" class="w-btn w-btn--primary w-btn--sm" (click)="advance(order)" [translate]="actionLabel[order.status]">{{ actionLabel[order.status] }}</button>
+							</div>
+						</li>
+					} @empty {
+						<li class="w-empty" translate>No orders here.</li>
+					}
+				</ul>
+			</section>
+		}
+	</div>
+</app-crm-shell>

@@ -1,0 +1,67 @@
+<app-crm-shell title="Shift">
+	<section class="w-card">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<div>
+				<p class="w-title">
+					@if (open()) {
+						<span translate>Shift is open</span>
+					} @else {
+						<span translate>Shift is closed</span>
+					}
+				</p>
+				<p class="w-muted"><span translate>Opened at</span> 07:58 · Olena Kovalenko</p>
+			</div>
+			@if (!open()) {
+				<button type="button" class="w-btn w-btn--primary" (click)="reopen()" translate>Open a new shift</button>
+			}
+		</div>
+		<dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<div class="w-kpi"><dt translate>Cash sales</dt><dd>{{ money(cashSales) }}</dd></div>
+			<div class="w-kpi"><dt translate>Card and online</dt><dd>{{ money(cardSales) }}</dd></div>
+			<div class="w-kpi"><dt translate>Refunds</dt><dd>{{ money(refunds) }}</dd></div>
+			<div class="w-kpi"><dt translate>Discounts</dt><dd>{{ money(discounts) }}</dd></div>
+		</dl>
+	</section>
+
+	<div class="mt-4 grid gap-4 lg:grid-cols-2">
+		<section class="w-card">
+			<h2 class="w-title" translate>Cash in and out</h2>
+			<ul class="mt-3 space-y-1 text-sm">
+				@for (move of moves(); track $index) {
+					<li class="flex justify-between gap-3">
+						<span>{{ move.time }} · {{ move.note }}</span>
+						<span class="font-semibold" [class.w-negative]="move.amount < 0">{{ money(move.amount) }}</span>
+					</li>
+				}
+			</ul>
+			@if (open()) {
+				<div class="mt-4 grid grid-cols-2 gap-2">
+					<input class="w-input" type="number" inputmode="decimal" placeholder="Amount" aria-label="Amount" [value]="moveAmount() ?? ''" (input)="moveAmount.set(inputNumber($event))" />
+					<input class="w-input" placeholder="Reason" aria-label="Reason" [value]="moveNote()" (input)="moveNote.set(inputValue($event))" />
+					<button type="button" class="w-btn" (click)="addMove(1)" translate>Cash in</button>
+					<button type="button" class="w-btn" (click)="addMove(-1)" translate>Cash out</button>
+				</div>
+			}
+		</section>
+
+		<section class="w-card">
+			<h2 class="w-title" translate>Close the shift</h2>
+			<p class="mt-2 text-sm"><span translate>Expected cash in the till</span>: <strong>{{ money(expectedCash()) }}</strong></p>
+			@if (open()) {
+				<label class="w-label mt-3" for="shift-count" translate>Counted cash</label>
+				<input id="shift-count" class="w-input" type="number" inputmode="decimal" [value]="counted() ?? ''" (input)="counted.set(inputNumber($event))" />
+				@if (difference() !== null) {
+					<p class="mt-2 text-sm font-semibold" [class.w-negative]="difference() !== 0">
+						<span translate>Difference</span>: {{ money(difference() ?? 0) }}
+					</p>
+				}
+				<div class="mt-3 flex flex-wrap gap-2">
+					<button type="button" class="w-btn" translate>Print X report</button>
+					<button type="button" class="w-btn w-btn--primary" [disabled]="counted() === null" (click)="close()" translate>Close shift and print Z report</button>
+				</div>
+			} @else if (closed()) {
+				<p class="mt-3 text-sm" translate>Z report saved. Receipts are not fiscalized until PRRO is connected.</p>
+			}
+		</section>
+	</div>
+</app-crm-shell>

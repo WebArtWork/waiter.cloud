@@ -1,0 +1,58 @@
+<app-crm-shell title="Money">
+	<dl class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+		<div class="w-kpi"><dt translate>Money on all accounts</dt><dd>{{ money(balance) }}</dd></div>
+		<div class="w-kpi"><dt translate>Profit in November</dt><dd>{{ money(pnl[1].profit) }}</dd></div>
+		<div class="w-kpi col-span-2 lg:col-span-1"><dt translate>Expenses in December</dt><dd>{{ money(expensesTotal) }}</dd></div>
+	</dl>
+
+	<div class="w-tabs mt-4" role="tablist">
+		@for (item of tabs; track item.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+		}
+	</div>
+
+	@switch (tab()) {
+		@case ('pnl') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<table class="w-table">
+					<thead>
+						<tr><th translate>Month</th><th class="num" translate>Revenue</th><th class="num" translate>Food cost</th><th class="num" translate>Payroll</th><th class="num" translate>Other expenses</th><th class="num" translate>Profit</th></tr>
+					</thead>
+					<tbody>
+						@for (row of pnl; track row.month) {
+							<tr>
+								<td class="whitespace-nowrap">{{ row.month }}</td>
+								<td class="num">{{ money(row.revenue) }}</td>
+								<td class="num">{{ money(row.foodCost) }}</td>
+								<td class="num">{{ money(row.payroll) }}</td>
+								<td class="num">{{ money(row.expenses) }}</td>
+								<td class="num font-semibold" [class.w-negative]="row.profit < 0">{{ money(row.profit) }} · {{ percent(row.margin) }}</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</section>
+		}
+		@case ('expenses') {
+			<ul class="mt-4 space-y-2">
+				@for (expense of expenses; track $index) {
+					<li class="w-card flex items-center justify-between gap-3">
+						<div class="min-w-0">
+							<p class="font-semibold text-[var(--c-text-strong)]">{{ expense.category }}</p>
+							<p class="w-muted">{{ expense.date }} · {{ expense.note }}</p>
+						</div>
+						<span class="whitespace-nowrap font-semibold">{{ money(expense.amount) }}</span>
+					</li>
+				}
+			</ul>
+		}
+		@case ('accounts') {
+			<dl class="mt-4 grid gap-3 md:grid-cols-3">
+				@for (account of accounts; track account.name) {
+					<div class="w-kpi"><dt>{{ account.name }}</dt><dd>{{ money(account.balance) }}</dd></div>
+				}
+			</dl>
+		}
+		@default {}
+	}
+</app-crm-shell>

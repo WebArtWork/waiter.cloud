@@ -1,0 +1,218 @@
+<app-crm-shell title="Till">
+	<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4">
+		<section aria-label="Menu">
+			<input
+				class="w-input"
+				type="search"
+				placeholder="Search the menu"
+				aria-label="Search the menu"
+				[value]="query()"
+				(input)="query.set(inputValue($event))"
+			/>
+			@if (!query()) {
+				<div class="w-tabs mt-3" role="tablist">
+					@for (item of categories; track item.id) {
+						<button
+							type="button"
+							class="w-chip"
+							role="tab"
+							[attr.aria-selected]="category() === item.id"
+							[attr.aria-pressed]="category() === item.id"
+							(click)="category.set(item.id)"
+						>
+							{{ item.name }}
+						</button>
+					}
+				</div>
+			}
+			<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+				@for (item of items(); track item.id) {
+					<button
+						type="button"
+						class="w-card theme-focus min-h-24 text-left disabled:opacity-50"
+						[disabled]="!item.available"
+						(click)="pick(item)"
+					>
+						<span class="block font-semibold text-[var(--c-text-strong)]">{{ item.name }}</span>
+						<span class="mt-1 block text-sm">{{ money(item.price) }}</span>
+						@if (!item.available) {
+							<span class="w-badge w-badge--danger mt-2" translate>Stop list</span>
+						}
+					</button>
+				}
+			</div>
+		</section>
+
+		<aside
+			class="w-card fixed inset-x-0 bottom-16 z-40 max-h-[75dvh] overflow-y-auto rounded-b-none lg:sticky lg:top-20 lg:bottom-auto lg:z-auto lg:max-h-[calc(100dvh-6rem)] lg:rounded-b-[var(--radius-card)] lg:block"
+			[class.hidden]="!cartOpen()"
+			aria-label="Order"
+		>
+			<div class="flex items-center justify-between">
+				<h2 class="w-title" translate>Order</h2>
+				<button type="button" class="w-btn w-btn--sm lg:hidden" aria-label="Close" (click)="cartOpen.set(false)">
+					<span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>
+				</button>
+			</div>
+			<ul class="mt-3 space-y-2">
+				@for (line of cart(); track line.key) {
+					<li class="flex items-center gap-2 text-sm">
+						<span class="min-w-0 flex-1">
+							<span class="block font-medium text-[var(--c-text-strong)]">{{ line.name }}</span>
+							@if (line.options.length) {
+								<span class="block w-muted">{{ line.options.join(', ') }}</span>
+							}
+						</span>
+						<button type="button" class="w-btn w-btn--sm" aria-label="Less" (click)="changeQty(line, -1)">−</button>
+						<span class="w-6 text-center">{{ line.qty }}</span>
+						<button type="button" class="w-btn w-btn--sm" aria-label="More" (click)="changeQty(line, 1)">+</button>
+						<span class="w-16 text-right font-semibold">{{ money(line.price * line.qty) }}</span>
+					</li>
+				} @empty {
+					<li class="w-empty" translate>Tap an item to add it.</li>
+				}
+			</ul>
+
+			@if (cart().length) {
+				<div class="mt-4 space-y-3 border-t border-[var(--c-border)] pt-3">
+					<div>
+						<label class="w-label" for="pos-phone" translate>Guest phone (loyalty)</label>
+						<input id="pos-phone" class="w-input" inputmode="tel" [value]="phone()" (input)="phone.set(inputValue($event))" />
+						@if (guest(); as found) {
+							<p class="mt-1 text-sm">
+								{{ found.name }} · {{ found.stamps }}/6 <span translate>stamps</span> · {{ found.points }} <span translate>points</span>
+							</p>
+							@if (found.stamps >= 5) {
+								<label class="mt-1 flex items-center gap-2 text-sm">
+									<input type="checkbox" [checked]="freeCoffee()" (change)="freeCoffee.set(!freeCoffee())" />
+									<span translate>Give the free coffee (6th stamp)</span>
+								</label>
+							}
+						}
+					</div>
+					<div class="grid grid-cols-2 gap-2">
+						<div>
+							<label class="w-label" for="pos-promo" translate>Promo code</label>
+							<input id="pos-promo" class="w-input" autocapitalize="characters" [value]="promo()" (input)="promo.set(inputValue($event))" />
+							@if (promo() && !promoValid()) {
+								<p class="mt-1 text-xs text-[var(--c-secondary)]" translate>Unknown code</p>
+							}
+						</div>
+						@if (canDiscount) {
+							<div>
+								<label class="w-label" for="pos-discount" translate>Discount, %</label>
+								<input id="pos-discount" class="w-input" type="number" min="0" max="100" inputmode="numeric" [value]="manualPercent() || ''" (input)="manualPercent.set(inputNumber($event) ?? 0)" />
+							</div>
+						}
+					</div>
+					<dl class="space-y-1 text-sm">
+						<div class="flex justify-between"><dt translate>Subtotal</dt><dd>{{ money(subtotal()) }}</dd></div>
+						@if (discount()) {
+							<div class="flex justify-between"><dt translate>Discount</dt><dd>−{{ money(discount()) }}</dd></div>
+						}
+						<div class="flex justify-between text-lg font-semibold text-[var(--c-text-strong)]"><dt translate>Total</dt><dd>{{ money(total()) }}</dd></div>
+					</dl>
+					<div class="grid grid-cols-3 gap-2">
+						@for (item of methods; track item.key) {
+							<button type="button" class="w-chip justify-center" [attr.aria-pressed]="method() === item.key" (click)="method.set(item.key)">
+								<span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ item.icon }}</span>
+								<span [translate]="item.label">{{ item.label }}</span>
+							</button>
+						}
+					</div>
+					@switch (method()) {
+						@case ('cash') {
+							<div>
+								<label class="w-label" for="pos-received" translate>Cash received</label>
+								<input id="pos-received" class="w-input" type="number" inputmode="decimal" [value]="received() ?? ''" (input)="received.set(inputNumber($event))" />
+								@if (change()) {
+									<p class="mt-1 text-sm font-semibold"><span translate>Change</span>: {{ money(change()) }}</p>
+								}
+							</div>
+						}
+						@case ('split') {
+							<div>
+								<label class="w-label" for="pos-cash-part" translate>Paid in cash</label>
+								<input id="pos-cash-part" class="w-input" type="number" inputmode="decimal" [value]="cashPart() ?? ''" (input)="cashPart.set(inputNumber($event))" />
+								@if (cashPart()) {
+									<p class="mt-1 text-sm"><span translate>By card</span>: {{ money(total() - (cashPart() ?? 0)) }}</p>
+								}
+							</div>
+						}
+						@case ('card') {
+							<p class="text-sm" translate>Take the payment on the bank terminal, then confirm.</p>
+						}
+						@default {}
+					}
+					<button type="button" class="w-btn w-btn--primary w-full" [disabled]="!canPay()" (click)="pay()">
+						<span translate>Pay</span> {{ money(total()) }}
+					</button>
+				</div>
+			}
+		</aside>
+	</div>
+
+	@if (cart().length && !cartOpen()) {
+		<button
+			type="button"
+			class="w-btn w-btn--primary fixed inset-x-4 bottom-20 z-40 justify-between shadow-lg lg:hidden"
+			(click)="cartOpen.set(true)"
+		>
+			<span><span translate>Order</span> · {{ count() }}</span>
+			<span>{{ money(total()) }}</span>
+		</button>
+	}
+
+	@if (picking(); as item) {
+		<div class="w-sheet-backdrop" (click)="picking.set(null)">
+			<div class="w-sheet" role="dialog" aria-modal="true" [attr.aria-label]="item.name" (click)="$event.stopPropagation()">
+				<p class="w-title">{{ item.name }}</p>
+				<p class="w-muted">{{ item.description }}</p>
+				@if (item.variants.length) {
+					<p class="w-label mt-4" translate>Size</p>
+					<div class="w-tabs">
+						@for (variant of item.variants; track variant.name; let index = $index) {
+							<button type="button" class="w-chip" [attr.aria-pressed]="variant === item.variants[this.variant()]" (click)="this.variant.set(index)">
+								{{ variant.name }} · {{ money(variant.price) }}
+							</button>
+						}
+					</div>
+				}
+				@for (key of item.modifiers; track key) {
+					<p class="w-label mt-4">{{ modifierGroups[key].name }}</p>
+					<div class="w-tabs">
+						@for (option of modifierGroups[key].options; track option.name) {
+							<button type="button" class="w-chip" [attr.aria-pressed]="options().includes(option.name)" (click)="toggleOption(option.name)">
+								{{ option.name }}
+								@if (option.price) {
+									+{{ money(option.price) }}
+								}
+							</button>
+						}
+					</div>
+				}
+				<button type="button" class="w-btn w-btn--primary mt-5 w-full" (click)="confirmPick()">
+					<span translate>Add</span> · {{ money(pickedPrice(item)) }}
+				</button>
+			</div>
+		</div>
+	}
+
+	@if (done(); as receipt) {
+		<div class="w-sheet-backdrop">
+			<div class="w-sheet" role="dialog" aria-modal="true" aria-label="Receipt">
+				<p class="w-title no-print" translate>Paid</p>
+				<div class="w-print-area mt-3">
+					<app-receipt-view [receipt]="receipt" />
+				</div>
+				<div class="no-print mt-4 grid grid-cols-2 gap-2">
+					<button type="button" class="w-btn" (click)="print()">
+						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+						<span translate>Print</span>
+					</button>
+					<button type="button" class="w-btn w-btn--primary" (click)="newOrder()" translate>New order</button>
+				</div>
+			</div>
+		</div>
+	}
+</app-crm-shell>

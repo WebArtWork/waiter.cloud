@@ -1,0 +1,38 @@
+<app-crm-shell title="Guest channels">
+	<section class="w-card">
+		<h2 class="w-title" translate>Your site</h2>
+		<p class="mt-1 text-sm"><span class="font-mono font-semibold text-[var(--c-text-strong)]">{{ site }}</span></p>
+		<div class="mt-3 flex flex-wrap gap-2">
+			<a class="w-btn w-btn--sm" routerLink="/m" target="_blank" translate>Open the guest menu</a>
+			<a class="w-btn w-btn--sm" routerLink="/m/review" target="_blank" translate>Open the review page</a>
+		</div>
+	</section>
+
+	<ul class="mt-4 grid gap-3 md:grid-cols-2">
+		@for (item of channels(); track item.key) {
+			<li class="w-card flex items-start gap-3">
+				<span class="material-symbols-outlined text-[28px] text-[var(--c-accent)]" aria-hidden="true">{{ item.icon }}</span>
+				<div class="min-w-0 flex-1">
+					<p class="font-semibold text-[var(--c-text-strong)]" [translate]="item.label">{{ item.label }}</p>
+					<p class="text-sm" [translate]="item.text">{{ item.text }}</p>
+				</div>
+				<label class="flex items-center gap-2 text-sm">
+					<input type="checkbox" [checked]="item.on" (change)="toggle(item.key)" [attr.aria-label]="item.label" />
+				</label>
+			</li>
+		}
+	</ul>
+
+	<section class="w-card mt-4">
+		<h2 class="w-title" translate>Table QR codes</h2>
+		<p class="mt-1 text-sm" translate>Print them and put one on each table. Each code opens the menu with the table number filled in.</p>
+		<div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+			@for (table of tables; track table) {
+				<a class="theme-focus flex flex-col items-center gap-1 rounded-[var(--radius-card)] border border-[var(--c-border)] p-3 text-center" routerLink="/m" [queryParams]="{ t: table }" target="_blank">
+					<span class="material-symbols-outlined text-[40px]" aria-hidden="true">qr_code_2</span>
+					<span class="text-sm"><span translate>Table</span> {{ table }}</span>
+				</a>
+			}
+		</div>
+	</section>
+</app-crm-shell>

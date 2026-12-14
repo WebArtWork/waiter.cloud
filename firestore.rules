@@ -1,0 +1,171 @@
+rules_version = '2';
+
+// Waiter Cloud data model (Milestone 1 foundation).
+//
+// users/{uid}                              own profile of a signed-in person
+// businesses/{businessId}                  a coffee shop or restaurant business (legal entity)
+// businesses/{businessId}/members/{uid}    staff of that business with a role; carries `uid`
+//                                          so a person can find their businesses (collection group)
+// businesses/{businessId}/invites/{email}  pending invite, turned into a membership on sign in
+// subdomains/{subdomain}                   public claim: subdomain -> businessId and name
+// businesses/{businessId}/locations/{id}   points of sale; public so the QR menu can show them
+// businesses/{businessId}/menuCategories/{id}, menuItems/{id}   public menu, edited by managers
+//
+// Fiscal data (receipts, fiscal shifts, Z-reports) is written only by the API with the Admin SDK,
+// which bypasses these rules, so the browser can read it but never forge it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Google account, not an anonymous guest.
+    function isPerson() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function memberPath(businessId) {
+      return /databases/$(database)/documents/businesses/$(businessId)/members/$(request.auth.uid);
+    }
+
+    function isMember(businessId) {
+      return isPerson() && exists(memberPath(businessId));
+    }
+
+    function role(businessId) {
+      return get(memberPath(businessId)).data.role;
+    }
+
+    function hasRole(businessId, roles) {
+      return isMember(businessId) && role(businessId) in roles;
+    }
+
+    function isOwner(businessId) {
+      return hasRole(businessId, ['owner']);
+    }
+
+    function isManager(businessId) {
+      return hasRole(businessId, ['owner', 'manager']);
+    }
+
+    // Lowercased email of the signed-in Google account, the id of their invites.
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function businessPath(businessId) {
+      return /databases/$(database)/documents/businesses/$(businessId);
+    }
+
+    // The batch that creates a business also writes its owner membership.
+    function creatingAsOwner(businessId) {
+      return isPerson()
+        && !exists(businessPath(businessId))
+        && getAfter(businessPath(businessId)).data.ownerUid == request.auth.uid
+        && getAfter(memberPath(businessId)).data.role == 'owner';
+    }
+
+    // Roles a manager may hand out; owners hand out every role except owner.
+    function managerRoles() {
+      return ['cashier', 'kitchen'];
+    }
+
+    match /users/{uid} {
+      allow read, write: if isPerson() && request.auth.uid == uid;
+    }
+
+    match /businesses/{businessId} {
+      allow read: if isMember(businessId);
+      // The creator becomes the owner; the owner membership is written in the same batch.
+      allow create: if isPerson()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && existsAfter(memberPath(businessId))
+        && getAfter(memberPath(businessId)).data.role == 'owner';
+      allow update: if isOwner(businessId)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.subdomain == resource.data.subdomain;
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(businessId);
+        // Creating the business: its creator adds themself as the first owner.
+        allow create: if isPerson()
+          && uid == request.auth.uid
+          && request.resource.data.uid == uid
+          && request.resource.data.role == 'owner'
+          && getAfter(businessPath(businessId)).data.ownerUid == request.auth.uid
+          && !exists(businessPath(businessId));
+        // Accepting an invite: the person joins with the invited role and deletes the invite in
+        // the same batch.
+        allow create: if isPerson()
+          && uid == request.auth.uid
+          && request.resource.data.uid == uid
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/invites/$(myEmail()))
+          && get(/databases/$(database)/documents/businesses/$(businessId)/invites/$(myEmail())).data.role == request.resource.data.role
+          && !existsAfter(/databases/$(database)/documents/businesses/$(businessId)/invites/$(myEmail()));
+        // Owners change roles of others; managers only between cashier and bar screen.
+        allow update: if request.resource.data.uid == resource.data.uid
+          && ((isOwner(businessId) && uid != request.auth.uid
+              && request.resource.data.role in ['manager', 'cashier', 'kitchen', 'accountant'])
+            || (isManager(businessId) && resource.data.role in managerRoles()
+              && request.resource.data.role in managerRoles()));
+        allow delete: if (isOwner(businessId) && uid != request.auth.uid)
+          || (isManager(businessId) && resource.data.role in managerRoles());
+      }
+
+      match /invites/{email} {
+        allow read: if isManager(businessId);
+        allow create, update: if request.resource.data.email == email
+          && ((isOwner(businessId)
+              && request.resource.data.role in ['manager', 'cashier', 'kitchen', 'accountant'])
+            || (isManager(businessId) && request.resource.data.role in managerRoles()));
+        // The team cancels it, or the invited person removes it when joining.
+        allow delete: if isManager(businessId) || (isPerson() && email == myEmail());
+      }
+
+      match /locations/{locationId} {
+        allow read: if true;
+        allow write: if isOwner(businessId);
+        allow create: if creatingAsOwner(businessId);
+      }
+
+      match /menuCategories/{categoryId} {
+        allow read: if true;
+        allow write: if isManager(businessId);
+      }
+
+      match /menuItems/{itemId} {
+        allow read: if true;
+        allow write: if isManager(businessId);
+      }
+    }
+
+    // Finding "my businesses" and "my invites" with collection group queries.
+    match /{path=**}/members/{memberId} {
+      allow read: if isPerson() && resource.data.uid == request.auth.uid;
+    }
+
+    match /{path=**}/invites/{inviteId} {
+      allow read: if isPerson() && resource.data.email == myEmail();
+    }
+
+    // Public: the guest site on <subdomain>.waiter.cloud looks the business up here. Claimed once,
+    // in the batch that creates the business.
+    match /subdomains/{subdomain} {
+      allow read: if true;
+      allow create: if subdomain.matches('^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])?$')
+        && request.resource.data.businessId is string
+        && creatingAsOwner(request.resource.data.businessId)
+        && getAfter(businessPath(request.resource.data.businessId)).data.subdomain == subdomain;
+      allow update, delete: if false;
+    }
+
+    // Everything else is closed until a feature opens it on purpose.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

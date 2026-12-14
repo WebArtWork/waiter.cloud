@@ -1,0 +1,76 @@
+<app-crm-shell title="Stock">
+	<dl class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+		<div class="w-kpi"><dt translate>Stock value</dt><dd>{{ money(value()) }}</dd></div>
+		<div class="w-kpi"><dt translate>Running low</dt><dd>{{ low().length }}</dd></div>
+		<div class="w-kpi col-span-2 lg:col-span-1"><dt translate>Last count</dt><dd>7 Dec</dd></div>
+	</dl>
+
+	<div class="w-tabs mt-4" role="tablist">
+		@for (item of tabs; track item.key) {
+			<button type="button" class="w-chip" role="tab" [attr.aria-selected]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="tab.set(item.key)" [translate]="item.label">{{ item.label }}</button>
+		}
+	</div>
+
+	@switch (tab()) {
+		@case ('levels') {
+			<ul class="mt-4 grid gap-3 md:grid-cols-2">
+				@for (item of items(); track item.id) {
+					<li class="w-card">
+						<div class="flex justify-between gap-3">
+							<span class="font-semibold text-[var(--c-text-strong)]">{{ item.name }}</span>
+							<span class="whitespace-nowrap">{{ item.level }} {{ item.unit }}</span>
+						</div>
+						<div class="w-bar mt-2" [class.w-bar--low]="item.level < item.minimum"><span [style.width.%]="share(item)"></span></div>
+						<p class="mt-1 w-muted"><span translate>Minimum</span> {{ item.minimum }} {{ item.unit }} · {{ item.supplier }}</p>
+					</li>
+				}
+			</ul>
+		}
+		@case ('count') {
+			<section class="w-card mt-4 overflow-x-auto">
+				<table class="w-table">
+					<thead>
+						<tr><th translate>Item</th><th class="num" translate>Expected</th><th class="num" translate>Counted</th><th class="num" translate>Difference</th></tr>
+					</thead>
+					<tbody>
+						@for (item of items(); track item.id) {
+							<tr>
+								<td>{{ item.name }}</td>
+								<td class="num">{{ item.level }} {{ item.unit }}</td>
+								<td class="num"><input class="w-input w-24 text-right" type="number" inputmode="decimal" [attr.aria-label]="item.name" [value]="counts()[item.id] ?? ''" (input)="setCount(item.id, inputNumber($event))" /></td>
+								<td class="num" [class.w-negative]="(variance(item) ?? 0) < 0">{{ variance(item) ?? '' }}</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+				<div class="mt-3 flex items-center gap-3">
+					<button type="button" class="w-btn w-btn--primary" (click)="saveCount()" translate>Save count</button>
+					@if (saved()) {
+						<span class="w-muted" translate>Saved. Levels updated.</span>
+					}
+				</div>
+			</section>
+		}
+		@case ('order') {
+			<div class="mt-4 grid gap-3 md:grid-cols-2">
+				@for (order of orders(); track order.supplier) {
+					<section class="w-card">
+						<h2 class="w-title">{{ order.supplier }}</h2>
+						<ul class="mt-2 space-y-1 text-sm">
+							@for (line of order.lines; track line.name) {
+								<li class="flex justify-between gap-3"><span>{{ line.name }}, {{ line.amount }} {{ line.unit }}</span><span>{{ money(line.cost) }}</span></li>
+							}
+						</ul>
+						<p class="mt-2 font-semibold text-[var(--c-text-strong)]"><span translate>Total</span>: {{ money(order.total) }}</p>
+						@if (canEdit) {
+							<button type="button" class="w-btn w-btn--sm mt-3" translate>Send to Telegram</button>
+						}
+					</section>
+				} @empty {
+					<p class="w-empty" translate>Nothing to order: every item is above its minimum.</p>
+				}
+			</div>
+		}
+		@default {}
+	}
+</app-crm-shell>
